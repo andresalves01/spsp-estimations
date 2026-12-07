@@ -13,9 +13,8 @@ import spsp.study.RunRecord;
 import spsp.study.Runner;
 
 /**
- * {@code spsp run-one --benchmark NAME --run N --approach NAME [--evals N] [--results DIR]}: one
- * record ({@link Runner}), then a summary of it and its path. An exception is not stored: it ends
- * the command.
+ * {@code spsp run-one}: runs and stores one record. An exception ends the command instead of being
+ * stored.
  */
 final class RunOneCommand implements CommandRunner {
 

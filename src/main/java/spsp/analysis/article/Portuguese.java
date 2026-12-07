@@ -11,24 +11,24 @@ import spsp.study.StudySummary;
 /** The article's words for the study's names, and its way of printing numbers. */
 final class Portuguese {
 
-  /** The base guesses, in the study's order. */
+  /** The estimators, in the study's order. */
   static final Map<String, String> BASES =
       ordered(
           ApproachNames.CONSTANT, "Constante",
           ApproachNames.ANALOGY, "Analogia",
           ApproachNames.REGRESSION, "Regressão");
 
-  /** The calibration rungs, in the ladder's order. */
+  /** The calibration rungs, in order. */
   static final Map<String, String> RUNGS =
       ordered("mean", "média", "p75", "P75", "p80", "P80", "p90", "P90");
 
-  /** The extra the article shows, outside the ladder. */
+  /** The extra the article shows. */
   static final Map<String, String> EXTRAS =
       ordered(StudySummary.EXTRAS.get(0), "Regressão sem calibrar");
 
   /**
-   * Whether the article shows a competitor. The probabilistic approach is left out: the article
-   * compares promises built from one number per task, and its promise is a P90 over scenarios.
+   * Whether the article shows a competitor. The probabilistic approach is left out, since its
+   * promise is a P90 over scenarios rather than one number per task.
    */
   static boolean inArticle(final String competitor) {
     return !ApproachNames.PROBABILISTIC.equals(competitor);
@@ -73,9 +73,8 @@ final class Portuguese {
   }
 
   /**
-   * {@code value} with {@code digits} decimals and a decimal comma written for LaTeX ({@code
-   * 1{,}25}); "--" when missing. Rounds the exact binary value half to even, keeping the sign of
-   * a negative value that rounds to zero.
+   * {@code value} with {@code digits} decimals and a decimal comma for LaTeX ({@code 1{,}25}); "--"
+   * when missing.
    */
   static String number(final double value, final int digits) {
     if (Double.isNaN(value)) {

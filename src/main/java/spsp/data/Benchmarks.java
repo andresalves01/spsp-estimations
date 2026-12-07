@@ -12,13 +12,9 @@ import java.util.Properties;
 import java.util.stream.Stream;
 
 /**
- * Reads the Málaga benchmark instances: the 18 group-2 ones of the study in {@code
- * data/instances/}, and the four original group-1 ones of Chicano et al. (2011), Figs. 2-5, in
- * {@code data/instances/chicano-2011-figures/}, for the sanity check only.
- *
- * <p>The files are Java properties: {@code task.number}, {@code employee.number}, {@code
- * skill.number}, {@code task.<j>.cost}, {@code task.<j>.skill.number}, {@code task.<j>.skill.<n>},
- * {@code employee.<i>.salary}, {@code employee.<i>.skill.*} and {@code graph.arc.<n>=<from> <to>}.
+ * Reads the Málaga instances, stored as Java properties: the 18 of the study in {@code
+ * data/instances/} and the four of the sanity check in {@code
+ * data/instances/chicano-2011-figures/}.
  */
 public final class Benchmarks {
 
@@ -35,10 +31,7 @@ public final class Benchmarks {
   }
 
   /**
-   * A group-2 benchmark instance by name (such as {@code inst10-5-10-5}), or any {@code .conf} file
-   * by its path.
-   *
-   * @throws IllegalArgumentException when there is no such instance
+   * A study instance by name (such as {@code inst10-5-10-5}), or any {@code .conf} file by path.
    */
   public static Benchmark load(final String nameOrPath) {
     return read(resolve(nameOrPath, Repo.instancesDir()));

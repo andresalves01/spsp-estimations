@@ -51,8 +51,8 @@ final class Tables {
   }
 
   /**
-   * The ladder's competitors (the gap summary's rows) against the matched constant. The gap is the
-   * mean over the instances of each instance's mean gap over its runs, skipping missing ones.
+   * The competitors against the matched constant. The gap is the mean over the instances of each
+   * instance's mean gap.
    */
   static String gap(final Csv gaps, final Csv summary, final Csv tests) {
     final Map<String, Csv.Row> gapByName = byCompetitor(gaps);
@@ -183,12 +183,7 @@ final class Tables {
         + "]";
   }
 
-  /**
-   * The one count (of runs or benchmark instances) a CSV's rows share in {@code column}, for a
-   * caption; rows that leave it empty are skipped.
-   *
-   * @throws IllegalArgumentException when the rows give no count or different ones
-   */
+  /** The single count of runs or instances that the rows share in {@code column}, for a caption. */
   private static String count(final Csv csv, final String column) {
     final Set<Double> counts =
         csv.rows().stream()

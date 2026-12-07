@@ -3,32 +3,11 @@ package spsp.study;
 import java.util.List;
 
 /**
- * The record of one (benchmark instance, run, approach): what was planned, what NSGA-II found and
- * how its plans fared on the observed durations. One JSON file per record, written by {@link Json}
- * and kept by {@link RecordsStore}.
+ * The record of one (instance, run, approach): what was planned, what NSGA-II found and how its
+ * plans did on the observed durations. Stored as one JSON file.
  *
- * <p>A record with status {@link #FAILED} has an empty front and its cause in {@code reason}: no
- * feasible plan ({@link #NO_FEASIBLE_PLAN}), or an exception, in which case {@code error} holds its
- * type, message and the innermost frames of its stack trace. Values that are not known are NaN in
- * Java and null in the JSON.
- *
- * @param schema the record schema the file was written with ({@link #SCHEMA} for new records)
- * @param benchmark the benchmark instance's name, for example {@code inst20-10-10-5}
- * @param run the run number
- * @param approach the planning approach ({@link spsp.planning.ApproachNames})
- * @param status {@link #OK} or {@link #FAILED}
- * @param reason why it failed, null when ok
- * @param seeds the run seed and the approach seed ({@link Seeds})
- * @param nEvals the evaluations requested and done
- * @param timing seconds spent optimising and in all
- * @param codeVersion the git commit that wrote it, with {@code -dirty} for uncommitted changes
- * @param createdAt when it was written, ISO 8601 with offset, to the second
- * @param instance the instance it planned
- * @param planning the planning inputs, null when the run failed before planning
- * @param objectives the objectives, in the order of every pair below ({@link #OBJECTIVES})
- * @param front the final front: plans as levels, their promises, realised values and ratios
- * @param coverage per objective, the share of plans whose realised value is at most the promise
- * @param error the exception it ended in, null otherwise
+ * <p>A failed record has an empty front and its cause in {@code reason}, plus {@code error} for an
+ * exception. Unknown values are NaN in Java and null in the JSON.
  */
 public record RunRecord(
     int schema,
@@ -49,7 +28,7 @@ public record RunRecord(
     Coverage coverage,
     Failure error) {
 
-  /** The record schema. 1: an earlier version's records; 2: the study's approach names. */
+  /** The record schema. */
   public static final int SCHEMA = 2;
 
   public static final String OK = "ok";
@@ -112,10 +91,7 @@ public record RunRecord(
     }
   }
 
-  /**
-   * One task's bound issue: its identity, the TCC's guess ({@code estimate}), the analogy and the
-   * observed duration, in business days.
-   */
+  /** One task's issue: its identity, estimates and observed duration, in business days. */
   public record BoundIssue(
       int task,
       String id,

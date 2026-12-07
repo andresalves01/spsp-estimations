@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * A figure of Chicano et al. (2011): its number, the paper's instance name and the span of its
- * axis ticks, read off the PDF (pp. 1919-1920) as the first and last tick label of each axis.
+ * A figure of Chicano et al. (2011): its number, the paper's instance name and its axis ranges,
+ * read off the PDF.
  */
 public record PaperFigure(
     int number,

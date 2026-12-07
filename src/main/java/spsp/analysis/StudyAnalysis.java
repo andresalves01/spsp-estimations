@@ -19,20 +19,15 @@ import spsp.study.RunRecord;
 import spsp.study.StudySummary;
 
 /**
- * Writes the study's analysis into one folder (what {@code spsp analyse} writes into {@code
- * --out}): every study table as CSV and LaTeX, the constant's exact curve as CSV, each figure as
- * CSV data plus a pgfplots {@code .tex}, and the fronts of the run the article draws ({@link
- * TypicalRun}) as CSV. Every caption states how many runs and benchmark instances it covers.
- * Labels are in English.
+ * Writes the study's analysis into one folder: every table as CSV and LaTeX, the constant's curve,
+ * the figures and the fronts of the run the article draws ({@link TypicalRun}). Labels are in
+ * English.
  */
 public final class StudyAnalysis {
 
   private StudyAnalysis() {}
 
-  /**
-   * What {@link #write} wrote: the file paths, the tables by name, the run shown in the one-run
-   * figure, each figure's caption and what the whole analysis covers.
-   */
+  /** What {@link #write} wrote. */
   public record Written(
       List<Path> paths,
       Map<String, Table> tables,
@@ -50,11 +45,7 @@ public final class StudyAnalysis {
    * Writes every table and figure of the study stored in {@code store} into {@code out}.
    *
    * @param figureRun the run shown in the one-run figure; by default the first run of a T = 20
-   *     benchmark instance in which every base succeeded and some competitor met part of its
-   *     promises (else the first such run without that, else the first run in which every base
-   *     succeeded, else the first)
-   * @throws IllegalStateException when a run has no study summary or a stale one, or there are
-   *     none
+   *     instance where every estimator succeeded and some promise was met
    */
   public static Written write(
       final RecordsStore store, final Path out, final Optional<StudyRows.RunKey> figureRun) {
@@ -170,8 +161,8 @@ public final class StudyAnalysis {
   private record Rendered(Table table, String latex) {}
 
   /**
-   * Groups of competitors of one base whose factors are equal to 3 decimals: their promises, and
-   * so every value of theirs, coincide in every run (the analogy's P75 and P80, both 2.000).
+   * Competitors of one estimator whose factors are equal to 3 decimals, so all their values
+   * coincide (the analogy's P75 and P80, both 2.000).
    */
   static List<List<String>> identicalCompetitors(final StudyRows rows) {
     final List<List<String>> groups = new ArrayList<>();
@@ -194,10 +185,7 @@ public final class StudyAnalysis {
     return groups;
   }
 
-  /**
-   * " Analogy · P75 and Analogy · P80 have the same factor (2.000), so their values are identical
-   * in every run; both are shown.", or "" when no factors coincide.
-   */
+  /** The caption note for {@link #identicalCompetitors}, or "" when there are none. */
   static String identicalNote(final StudyRows rows) {
     final List<List<String>> groups = identicalCompetitors(rows);
     if (groups.isEmpty()) {

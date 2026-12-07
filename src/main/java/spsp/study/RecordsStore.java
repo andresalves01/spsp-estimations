@@ -17,20 +17,17 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The stored records and study summaries of one results folder.
- *
- * <p>Layout: {@code <results>/<benchmark>/run-<NN>/<approach>.json}, one record per (benchmark
- * instance, run, approach), plus that run's {@value #STUDY_SUMMARY}. Older run folders may still
- * hold an earlier version's {@value #RUN_SUMMARY}. Neither summary is a record, and
- * neither is a temporary file ({@code *.json.tmp}): every file is written to a temporary file and
- * then renamed, so an interrupted run never leaves half a record.
+ * The records and study summaries of one results folder, laid out as {@code
+ * <results>/<benchmark>/run-<NN>/<approach>.json} plus one {@value #STUDY_SUMMARY} per run. Every
+ * file is written to a temporary file and renamed, so an interrupted run never leaves half a
+ * record.
  */
 public final class RecordsStore {
 
   /** The per-run summary of the main study; not a record. */
   public static final String STUDY_SUMMARY = "study-summary.json";
 
-  /** Left in older run folders by an earlier version; not a record either. */
+  /** Written by an earlier version; ignored. */
   public static final String RUN_SUMMARY = "run-summary.json";
 
   private static final Set<String> NOT_RECORDS = Set.of(STUDY_SUMMARY, RUN_SUMMARY);
@@ -42,7 +39,6 @@ public final class RecordsStore {
     this.resultsDir = resultsDir;
   }
 
-  /** The results folder. */
   public Path resultsDir() {
     return resultsDir;
   }
@@ -79,10 +75,7 @@ public final class RecordsStore {
     return Json.readRecord(readString(path));
   }
 
-  /**
-   * The records of one run folder, by approach, in file-name order. The summaries and temporary
-   * files share the folder but are not records.
-   */
+  /** The records of one run folder, by approach. */
   public Map<String, RunRecord> readRun(final Path runDir) {
     final Map<String, RunRecord> records = new LinkedHashMap<>();
     for (final Path path : recordFiles(runDir)) {

@@ -8,10 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 
-/**
- * Expected values computed by the Python {@code spsp.runner.derive_seed}, run_seed and
- * approach_seed.
- */
+/** Expected values computed by the earlier Python version of this code. */
 class SeedsTest {
 
   @Test

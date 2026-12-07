@@ -9,27 +9,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The hypervolume ratio of each approach's realised front within one run.
- * Fronts are P x 2 arrays of (cost, duration), both minimised.
+ * Hypervolume ratio of each approach's realised front in one run, with fronts as P x 2 (cost,
+ * duration).
  *
- * <p>The reference front is the non-dominated union of the run's fronts. Each objective is
- * normalised to [0, 1] by the run's lowest and highest realised values (an objective on which
- * every plan has the same value normalises to 0), and the reference point is 1 + {@link
- * #REFERENCE_MARGIN} on both normalised objectives, so every realised plan strictly dominates it.
- * A front's ratio is its hypervolume over the reference front's.
- *
- * @param ratio approach to its ratio, in the order given (fronts, then measured ones)
- * @param excluded the approaches with an empty front (failed runs), left out of the reference
- *     front and of {@code ratio}
+ * <p>The reference front is the non-dominated union of the run's fronts. Objectives are normalised
+ * by the run's lowest and highest values, and the reference point is 1 + {@link #REFERENCE_MARGIN}
+ * on both. A ratio is a front's hypervolume over the reference front's. Approaches with an empty
+ * front are left out.
  */
 public record Hypervolume(Map<String, Double> ratio, List<String> excluded) {
 
   /**
-   * How far beyond the run's worst realised values the reference point lies, as a share of each
-   * objective's range: r = 1 + 1/H on the normalised objectives, with H = mu - 1 for two
-   * objectives and mu = 100 solutions (the NSGA-II population, the largest possible front), as
-   * recommended by Ishibuchi et al. (2018), "How to specify a reference point in hypervolume
-   * calculation for fair performance comparison", Evolutionary Computation 26(3).
+   * Reference point at 1 + 1/H with H = 100 - 1, as Ishibuchi et al. (2018) recommend for a
+   * population of 100.
    */
   public static final double REFERENCE_MARGIN = 1 / 99.0;
 
@@ -44,9 +36,8 @@ public record Hypervolume(Map<String, Double> ratio, List<String> excluded) {
   }
 
   /**
-   * The ratios of the run's fronts, plus those of {@code measured} fronts against the same
-   * reference (normalisation, reference point and union) without being part of it: such a ratio
-   * can exceed 1, and plans beyond the reference point add nothing.
+   * Also measures {@code measured} fronts against the same reference without adding them to it, so
+   * their ratio can exceed 1.
    */
   public static Hypervolume of(
       final Map<String, double[][]> fronts, final Map<String, double[][]> measured) {
@@ -88,9 +79,8 @@ public record Hypervolume(Map<String, Double> ratio, List<String> excluded) {
   }
 
   /**
-   * The hypervolume of the normalised points against the reference point: a sweep in increasing
-   * cost over the points that strictly dominate it. Dominated points add nothing, so the union's
-   * volume needs no non-dominated sorting first.
+   * Hypervolume by a sweep in increasing cost. Dominated points add nothing, so no non-dominated
+   * sorting is needed.
    */
   private static double volume(
       final List<double[]> points, final double[] lower, final double[] span) {

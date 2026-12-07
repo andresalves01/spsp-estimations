@@ -4,17 +4,9 @@ import java.util.Arrays;
 import spsp.study.RunRecord;
 
 /**
- * What an approach hands the optimiser.
- *
- * <p>Arrays are shared, not copied: treat them as read-only.
- *
- * @param planEfforts the T point efforts the approach plans with (the estimates for the
- *     probabilistic approach), stored in the record for traceability; the evaluator does not need
- *     them, since overwork is normalised in every scenario
- * @param scenarioEfforts the S x T efforts the objectives are computed over (S = 1 for the
- *     deterministic approaches)
- * @param promise how the S values of a plan become its promise: {@link RunRecord#PROMISE_PLAN}
- *     (the plan's own values, S = 1) or {@link RunRecord#PROMISE_P90} (the P90 over the scenarios)
+ * What an approach hands the optimiser: the efforts it plans with, the S x T effort scenarios the
+ * objectives are computed on (S = 1 except for the probabilistic approach), and how a plan's S
+ * values become its promise. Arrays are not copied.
  */
 public record PlanningInputs(double[] planEfforts, double[][] scenarioEfforts, String promise) {
 
@@ -39,7 +31,6 @@ public record PlanningInputs(double[] planEfforts, double[][] scenarioEfforts, S
         planEfforts, new double[][] {planEfforts.clone()}, RunRecord.PROMISE_PLAN);
   }
 
-  /** S, the number of scenarios. */
   public int nScenarios() {
     return scenarioEfforts.length;
   }

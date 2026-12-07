@@ -9,10 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The article's figure of one run's fronts (from {@code study-typical-run.csv}): the constant's
- * promises at the mean rung, the same plans realised with the observed durations, and the
- * oracle's front. Written as one CSV per series, cost in thousands, and a pgfplots picture that
- * draws them, so the figure takes the article's fonts and needs no plotting library.
+ * The article's figure of one run's fronts: the constant's promises at the mean rung, the same
+ * plans realised with the observed durations, and the oracle's front. Written as CSVs plus a
+ * pgfplots picture.
  */
 final class FrontsFigure {
 
@@ -109,9 +108,8 @@ final class FrontsFigure {
   }
 
   /**
-   * A round distance between cost ticks: the smallest 1, 2 or 5 times a power of ten that splits
-   * {@code range} into at most {@link #TICKS} steps, so the axis has a few labels that are easy to
-   * read instead of pgfplots' default, which crowds a narrow range.
+   * A round tick distance (1, 2 or 5 times a power of ten) giving at most {@link #TICKS} steps;
+   * pgfplots' default crowds a narrow range.
    */
   static String tickDistance(final double range) {
     final double raw = Math.max(range, 1e-9) / TICKS;

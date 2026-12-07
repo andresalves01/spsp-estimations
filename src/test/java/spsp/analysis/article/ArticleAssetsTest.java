@@ -19,9 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The article's assets from small hand-made CSVs with today's columns and the new names. The
- * expected LaTeX is worked by hand, rounding the exact binary value half to even as Python's format
- * does.
+ * The article's assets from small hand-made CSVs. The expected LaTeX is worked out by hand,
+ * rounding the exact binary value half to even as Python's format does.
  */
 class ArticleAssetsTest {
 
@@ -58,7 +57,7 @@ class ArticleAssetsTest {
           + "cost_median,cost_p25,cost_p75,hypervolume_median,hypervolume_p25,hypervolume_p75,"
           + "beats_duration,beats_cost,beats_hypervolume";
 
-  /** A CSV with a header of today's columns; cells not given are left empty. */
+  /** A CSV with the study's columns; cells not given are left empty. */
   private static final class Fixture {
     private final List<String> columns;
     private final List<Map<String, String>> rows = new ArrayList<>();

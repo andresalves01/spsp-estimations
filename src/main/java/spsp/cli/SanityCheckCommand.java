@@ -10,9 +10,8 @@ import spsp.sanity.SanityFigures;
 import spsp.sanity.SanityResult;
 
 /**
- * {@code spsp sanity-check [--benchmark NAME]... [--runs N] [--evals N] [--jobs N] [--figures
- * DIR]}: the deterministic NSGA-II on original Malaga instances, the 50% attainment surface and
- * the best front of each written as CSV with a pgfplots document, and the ranges reached printed.
+ * {@code spsp sanity-check}: runs NSGA-II on the original Málaga instances and writes the 50%
+ * attainment surface and the best front of each.
  */
 final class SanityCheckCommand implements CommandRunner {
 

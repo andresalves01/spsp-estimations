@@ -12,12 +12,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/**
- * One of the study's CSVs as written by {@code analyse}: a header, then one row per line, fields
- * separated by commas and quoted with {@code "} when they hold a comma, a quote or a line break.
- *
- * <p>An empty cell (or {@code nan}) is read as NaN.
- */
+/** One of the CSVs written by {@code analyse}. An empty cell (or {@code nan}) is read as NaN. */
 final class Csv {
 
   private final Path file;
@@ -45,7 +40,6 @@ final class Csv {
     return rows;
   }
 
-  /** The file it was read from. */
   Path file() {
     return file;
   }

@@ -2,12 +2,7 @@ package spsp.cli;
 
 import java.util.List;
 
-/**
- * A command that stopped on a condition the user has to fix, carrying what to print.
- *
- * <p>The lines are pre-formatted, since a diagnostic may be one line or a paragraph. Printing and
- * the exit code stay in {@code spsp.App}.
- */
+/** A command that stopped on a condition the user has to fix, with the lines to print. */
 public final class CommandFailedException extends Exception {
 
   private final transient List<String> lines;
@@ -21,7 +16,6 @@ public final class CommandFailedException extends Exception {
     this.lines = List.copyOf(lines);
   }
 
-  /** Exactly what to write to stderr. */
   public List<String> lines() {
     return lines;
   }

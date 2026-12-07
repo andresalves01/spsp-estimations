@@ -19,9 +19,8 @@ import spsp.study.StudyJudging;
 import spsp.study.StudySummary;
 
 /**
- * {@code spsp summarise-study [--benchmarks NAME...] [--results DIR]}: the study summary of every
- * run folder with records, from the stored records alone (recomputed, replacing any stored one),
- * then an overview of them.
+ * {@code spsp summarise-study}: recomputes the study summary of every run folder from its records,
+ * then prints an overview.
  */
 final class SummariseStudyCommand implements CommandRunner {
 
@@ -57,9 +56,8 @@ final class SummariseStudyCommand implements CommandRunner {
   }
 
   /**
-   * The factors once, then per competitor its mean met share, median met-share gap and share of
-   * runs on the front, then the bases skipped (no record) or failed, with how many runs, and the
-   * runs without a regret against the oracle.
+   * Prints the factors, each competitor's mean met share, median gap and share on the front, and
+   * the runs skipped or failed.
    */
   static void print(final List<StudySummary> summaries, final PrintStream out) {
     if (summaries.isEmpty()) {

@@ -7,13 +7,9 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
- * The study's seeds: 32-bit unsigned values, stable across processes and platforms.
- *
- * <p>A seed is the first 4 bytes, little-endian, of the SHA-256 of its parts written as text and
- * joined by U+001F. The run seed alone
- * determines the instance of a (benchmark instance, run); the approach seed gives each approach of
- * the run its own stream (the probabilistic scenarios and NSGA-II). Seeds are {@code long} because
- * they are unsigned 32-bit values.
+ * The study's seeds: unsigned 32-bit values taken from the SHA-256 of their parts, so they are the
+ * same on any machine. The run seed determines the instance; the approach seed gives each approach
+ * of a run its own stream.
  */
 public final class Seeds {
 

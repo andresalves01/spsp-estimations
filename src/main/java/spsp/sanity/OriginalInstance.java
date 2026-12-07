@@ -5,13 +5,8 @@ import spsp.instance.Instance;
 import spsp.planning.PlanningInputs;
 
 /**
- * A benchmark instance as Chicano et al. (2011) solve it: the benchmark's structure, Malaga's
- * salaries and Malaga's synthetic efforts (person-months) as deterministic plan efforts, with no
- * bound issues. Salaries are per month, so durations come out in months and costs in the units of
- * the paper's figures.
- *
- * @param instance the instance to optimise
- * @param planning the deterministic planning inputs that carry Malaga's efforts
+ * An instance as Chicano et al. (2011) solve it: Málaga's salaries and synthetic efforts (person-
+ * months), with no issues. Durations come out in months.
  */
 public record OriginalInstance(Instance instance, PlanningInputs planning) {
 

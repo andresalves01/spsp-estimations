@@ -1,10 +1,9 @@
-# Every dependency's version, in one place. build.gradle.kts says why each one is there.
 # https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 
 [versions]
 commons-math = "3.6.1"
 jackson = "2.18.2"
-# The last jMetal 6 compiled for Java 21: 6.9.4 and 6.10 need Java 22.
+# 6.9.4 and later need Java 22
 jmetal = "6.9.3"
 junit-jupiter = "5.12.1"
 

@@ -35,17 +35,11 @@ import spsp.study.RunRecord.RunSeeds;
 import spsp.study.RunRecord.Timing;
 
 /**
- * One (benchmark instance, run, approach): build the instance from the run seed, plan it with the
- * approach, run NSGA-II with the approach seed, judge the final front on the observed durations
- * and store one record.
+ * Runs one (instance, run, approach): builds the instance from the run seed, plans it, runs NSGA-II
+ * with the approach seed, judges the final front on the observed durations and stores the record.
  *
- * <p>A run whose last population holds no feasible plan is stored with status {@link
- * RunRecord#FAILED}, reason {@link RunRecord#NO_FEASIBLE_PLAN} and an empty front. When asked to,
- * an exception (checked or not, a {@link StackOverflowError} or an {@link OutOfMemoryError}, but
- * no other {@link VirtualMachineError}) is stored the same way, with its reason and the innermost
- * frames of its stack trace under {@code error}, instead of being thrown; the record then keeps
- * what was known when it was thrown (the instance, the planning inputs). An unknown benchmark
- * instance or approach always throws, before anything is stored.
+ * <p>A run with no feasible plan is stored as failed. When asked to, an exception is stored the
+ * same way, with its stack trace, instead of being thrown.
  */
 public final class Runner {
 
@@ -53,14 +47,9 @@ public final class Runner {
   public static final int TRACE_FRAMES = 8;
 
   /**
-   * Runs one (benchmark instance, run, approach) and stores its record.
+   * Runs one (instance, run, approach) and stores its record.
    *
-   * @param benchmark a name in {@code data/instances/} or a {@code .conf} path
-   * @param evaluations the NSGA-II budget
-   * @param data the TCC's issues (loaded once by a grid and shared by its jobs)
    * @param recordErrors whether an exception is stored as a failed record instead of thrown
-   * @return the stored record
-   * @throws IllegalArgumentException for an unknown benchmark instance or approach
    */
   public static RunRecord runOne(
       final String benchmark,

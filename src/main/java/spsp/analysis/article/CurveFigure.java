@@ -7,12 +7,8 @@ import java.util.Map;
 import spsp.study.StudySummary;
 
 /**
- * The article's figure: each competitor's met share against its promised duration, over the
- * constant's exact curve. Written as two CSVs of points and a pgfplots picture that draws them,
- * so the figure takes the article's fonts and needs no plotting library.
- *
- * <p>Shape for the base, colour for the rung, the uncalibrated regression on top in its own mark,
- * the legend in two columns at the lower right.
+ * The article's curve figure: each competitor's met share against its promised duration, over the
+ * constant's curve. Written as CSVs plus a pgfplots picture, so it uses the article's fonts.
  */
 final class CurveFigure {
 
@@ -31,7 +27,6 @@ final class CurveFigure {
   private static final Map<String, String> RUNG_COLOURS =
       Map.of("mean", "86B6EF", "p75", "3987E5", "p80", "1C5CAB", "p90", "0D366B");
 
-  /** The bases' marks. */
   private static final Map<String, String> BASE_MARKS =
       Map.of("constant", "*", "analogy", "square*", "regression", "triangle*");
 
@@ -56,7 +51,7 @@ final class CurveFigure {
     return csv.toString();
   }
 
-  /** The competitors' points, ladder first and extras after, so the extras are drawn on top. */
+  /** The competitors' points, extras last so they are drawn on top. */
   static String points(final Csv competitors) {
     final List<Csv.Row> ladder = new ArrayList<>();
     final List<Csv.Row> extras = new ArrayList<>();

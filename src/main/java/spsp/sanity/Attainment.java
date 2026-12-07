@@ -6,10 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
 
-/**
- * Non-dominated sets and attainment surfaces of (cost, duration) points, both minimised, as the
- * sanity check draws them (Knowles 2005, cited by Chicano et al. 2011 as [11]).
- */
+/** Non-dominated sets and attainment surfaces of (cost, duration) points (Knowles 2005). */
 public final class Attainment {
 
   private static final Comparator<double[]> BY_COST_THEN_DURATION =
@@ -37,14 +34,9 @@ public final class Attainment {
   }
 
   /**
-   * The level-attainment surface of several runs (Knowles 2005), as the corners of a 2-D
-   * staircase, sorted by cost.
-   *
-   * <p>A point is attained by a run when one of the run's points weakly dominates it; the surface
-   * bounds the points attained by at least ceil(level x runs) runs. Runs with no feasible plan
-   * attain nothing.
-   *
-   * @param fronts one (cost, duration) array per run, empty for a run with no feasible plan
+   * The attainment surface at {@code level} (Knowles 2005): the points weakly dominated by at least
+   * ceil(level x runs) runs, as a staircase sorted by cost. Runs with no feasible plan attain
+   * nothing.
    */
   public static double[][] surface(final List<double[][]> fronts, final double level) {
     final int needed = (int) Math.ceil(level * fronts.size());

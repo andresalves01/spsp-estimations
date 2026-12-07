@@ -9,15 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The article's assets in Portuguese, built from the study's CSVs alone (those {@code analyse}
- * writes), so every number in the article comes from the stored results.
- *
- * <p>Four tables ({@code concorrentes}, {@code gap}, {@code preco}, {@code oraculo}) with a decimal
- * comma and the article's labels ("Regressão · P80"), analogy's P80 shown once as "Analogia · P75
- * = P80" (it has P75's factor), the extras in italics and "--" for a missing value; and two
- * figures, each as the CSVs of its points and the pgfplots picture that draws them: the curve
- * ({@code curva.tex}) and one run's fronts ({@code fronteira.tex}). The captions' counts of runs
- * and instances are those the CSVs give.
+ * The article's tables and figures in Portuguese, built only from the CSVs that {@code analyse}
+ * writes, so every number in the article comes from the stored results.
  */
 public final class ArticleAssets {
 

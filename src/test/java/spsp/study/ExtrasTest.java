@@ -46,9 +46,9 @@ class ExtrasTest {
   }
 
   /**
-   * gap_runs of the Python tests: factor-1 plans (cost, duration): the constant and the analogy
-   * promise (10, 10) twice and realise (12, 12) and (18, 18); the regression promises (6, 8) twice
-   * and realises (9, 15). The run's shortest realised values are cost 9 and duration 12.
+   * Factor-1 plans (cost, duration): the constant and the analogy promise (10, 10) twice and
+   * realise (12, 12) and (18, 18); the regression promises (6, 8) twice and realises (9, 15). The
+   * run's shortest realised values are cost 9 and duration 12.
    */
   private static Map<String, RunRecord> gapRun(final RunRecord... more) {
     final Map<String, RunRecord> records =

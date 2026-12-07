@@ -13,25 +13,16 @@ import spsp.data.Issue;
 import spsp.data.TccData;
 
 /**
- * Builds the instance of a (benchmark instance, run seed): its tasks bound to real test issues of
- * one source project, its employees' experience drawn from the study's experience values and
- * their salaries on the log curve.
- *
- * <p>Every draw comes from one {@link java.util.Random} seeded with the run seed.
+ * Builds the instance of a benchmark under a run seed: binds its tasks to real test issues of one
+ * project and draws the employees' experience. All draws come from one Random seeded with the run
+ * seed.
  */
 public final class InstanceBuilder {
 
   /**
-   * The instance of a benchmark instance under a run seed.
-   *
-   * <p>The seed picks a source project uniformly among those with at least T test issues (sorted
-   * by name), then draws T of its test issues (in id order) without replacement; the draw order
-   * assigns them to tasks 0..T-1, ignoring required skills. The same generator then draws each
-   * employee's experience, with replacement, from the study's experience values (sorted), and the
-   * salary follows it through {@link #salaryCurve} over the benchmark instance's salary range.
-   *
-   * @throws IllegalArgumentException when no source project has T test issues, or there is no
-   *     experience value to draw from
+   * Picks a project with at least T test issues and draws T of them for the tasks (skills are
+   * ignored). Then draws each employee's experience from the study's values and sets the salary
+   * with {@link #salaryCurve}.
    */
   public static Instance build(final Benchmark benchmark, final long seed, final TccData data) {
     final Random random = new Random(seed);
@@ -88,12 +79,12 @@ public final class InstanceBuilder {
   }
 
   /**
-   * Salary concave in experience (after Mincer 1974), mapped onto [sMin, sMax]:
+   * Salary as a log curve of experience (after Mincer 1974), scaled to [sMin, sMax]:
    *
-   * <pre>sMin + (sMax - sMin) * (ln(1+L) - ln(1+L_min)) / (ln(1+L_max) - ln(1+L_min)),</pre>
+   * <pre>sMin + (sMax - sMin) * (ln(1+L) - ln(1+L_min)) / (ln(1+L_max) - ln(1+L_min))</pre>
    *
-   * <p>with L_min and L_max the least and most experience among the given employees. If all have
-   * the same experience, the curve is undefined and every one gets the middle of the range.
+   * L_min and L_max are the least and most experience among the employees. If they are equal,
+   * everyone gets the middle of the range.
    */
   public static double[] salaryCurve(
       final double[] experience, final double sMin, final double sMax) {

@@ -17,22 +17,10 @@ import spsp.study.StudyJudging;
 import spsp.study.StudySummary;
 
 /**
- * The main study read back from a results folder, the input of every table: one row
- * per (benchmark instance, run, competitor or extra), per (benchmark instance, run, schedule) with
- * its realised-outcome hypervolume ratio, per (benchmark instance, run, base) with its regret
- * against the oracle, and per (benchmark instance, run, factor) on the constant's exact curve.
- *
- * <p>The competitors come from each run's study summary; the extras, the hypervolume and the
- * constant's curve are judged the same way from the run's records.
- *
- * @param competitors one row per (benchmark instance, run, competitor or extra)
- * @param hypervolume one row per (benchmark instance, run, schedule): each base and the
- *     probabilistic extra, against the union of the three bases' realised fronts
- * @param summaries the study summary of each run, in the order the runs were read
- * @param regret one row per (benchmark instance, run, base) of the runs with an ok oracle and an
- *     ok base
- * @param constantCurve one row per (benchmark instance, run, factor of {@link #CURVE_FACTORS}) of
- *     the runs with an ok constant: the exact curve the matched constant moves along
+ * The study read back from a results folder, the input of every table: one row per (instance, run,
+ * competitor or extra), per (instance, run, schedule) for the hypervolume, per (instance, run,
+ * estimator) for the regret against the oracle, and per (instance, run, factor) on the constant's
+ * curve.
  */
 public record StudyRows(
     List<CompetitorRow> competitors,
@@ -64,11 +52,7 @@ public record StudyRows(
     }
   }
 
-  /**
-   * A competitor (or an extra) in one run. {@code base} and {@code rung} are null for an extra;
-   * values are NaN when not judged; the gaps are against the matched constant, NaN when
-   * it or the constant failed; {@code promiseAgainstCeiling} is NaN without an ok oracle.
-   */
+  /** A competitor or extra in one run; NaN where it was not judged. */
   public record CompetitorRow(
       String benchmark,
       int t,
@@ -158,9 +142,8 @@ public record StudyRows(
   }
 
   /**
-   * Reads every run folder of the store. Each run needs its study summary, written from the same
-   * records by this version: a missing one, one of an older schema, or one whose base or oracle
-   * statuses differ from the records, is refused with a hint to run {@code summarise-study}.
+   * Reads every run folder. Each run needs a current study summary; otherwise it asks to run {@code
+   * summarise-study}.
    */
   public static StudyRows collect(final RecordsStore store) {
     final List<CompetitorRow> competitors = new ArrayList<>();
@@ -269,9 +252,8 @@ public record StudyRows(
   }
 
   /**
-   * Schedule to its realised-outcome hypervolume ratio (NaN for a failed one), for the schedules
-   * stored in the run. The reference front is the union of the three bases' realised fronts only;
-   * the probabilistic extra is measured against it, so its ratio can exceed 1.
+   * Schedule to its hypervolume ratio. The reference front is the union of the three estimators'
+   * realised fronts; the probabilistic approach is measured against it, so its ratio can exceed 1.
    */
   private static Map<String, Double> hypervolumes(final Map<String, RunRecord> records) {
     final Map<String, double[][]> bases = new LinkedHashMap<>();
@@ -295,8 +277,7 @@ public record StudyRows(
 
   /**
    * The constant's met share and promise sizes at every factor of {@link #CURVE_FACTORS} in one
-   * run (none when the constant failed): its stored plans' promises times the factor against their
-   * realised values.
+   * run.
    */
   private static List<CurveRow> constantCurve(
       final String benchmark,

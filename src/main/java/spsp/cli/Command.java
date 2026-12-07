@@ -8,10 +8,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import spsp.planning.ApproachNames;
 
-/**
- * Every command the launcher accepts, each bound to the token that selects it, the runner that
- * performs it, the help that describes it and the options it takes.
- */
+/** Every command of the launcher, with its runner, help text and options. */
 public enum Command {
   RUN_ONE(
       "run-one",
@@ -122,17 +119,14 @@ public enum Command {
     this.options = List.of(options);
   }
 
-  /** The command as typed on the command line. */
   public String token() {
     return token;
   }
 
-  /** What the command does, as one paragraph of prose. */
   String help() {
     return help;
   }
 
-  /** The options it accepts. */
   public List<Option> options() {
     return options;
   }

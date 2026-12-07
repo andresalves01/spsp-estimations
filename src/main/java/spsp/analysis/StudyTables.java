@@ -15,13 +15,8 @@ import spsp.analysis.StudyRows.CompetitorRow;
 import spsp.study.StudySummary;
 
 /**
- * The study's tables as pure functions of the {@link StudyRows}. The main result is the gaps
- * against the matched constant ({@link #gap}, {@link #gapTests}, {@link #gapSummary}); the
- * same-rung comparisons, the three-factor front, the hypervolume and the regret are supporting
- * results.
- *
- * <p>Medians and means skip missing values; quartiles are linear quantiles (Hyndman and Fan type
- * 7).
+ * The study's tables, computed from the {@link StudyRows}. The main result is the gap against the
+ * matched constant ({@link #gapTests}); the other tables support it.
  */
 public final class StudyTables {
 
@@ -71,11 +66,9 @@ public final class StudyTables {
   // --- competitors ----------------------------------------------------------------------------
 
   /**
-   * Per competitor and extra (and per benchmark-instance size T, E): the benchmark instances and
-   * runs judged and how many of those failed; over the ok runs, the mean met share, the median and
-   * quartiles of promised duration and cost, and the median realised / promised duration; over
-   * every judged run, the share on the front; over the ok runs with an ok oracle ({@code
-   * with_oracle}), the median and quartiles of the promise against the ceiling.
+   * Per competitor and extra (and optionally per instance size): runs judged and failed, mean met
+   * share, median and quartiles of the promised duration and cost, median realised / promised
+   * duration, share on the front, and the promise against the ceiling.
    */
   public static Table competitors(final StudyRows rows, final boolean bySize) {
     final List<String> columns = new ArrayList<>();
@@ -190,11 +183,9 @@ public final class StudyTables {
   }
 
   /**
-   * Per benchmark instance and metric, at each rung, each compared base against its reference
-   * base, paired by run: Wilcoxon signed-rank, Vargha-Delaney A12 = P(base better) and Holm's
-   * correction over the comparisons of that benchmark instance and metric. Runs where either base
-   * failed are dropped and counted. outcome: the compared base better, the same or worse (Holm p <
-   * {@link #ALPHA}, direction from A12), or too few pairs.
+   * Per instance and metric, at each rung, analogy and regression against the constant, paired by
+   * run: Wilcoxon signed-rank, A12 and Holm's correction over the comparisons of that instance and
+   * metric.
    */
   public static Table pairedTests(final StudyRows rows) {
     final Table table =
@@ -363,10 +354,8 @@ public final class StudyTables {
   }
 
   /**
-   * Per base: the runs with a regret (the base and the oracle both ok), the runs judged without an
-   * ok oracle, the median and quartiles of each regret, and the runs in which the base beats the
-   * oracle on it (a regret below its {@link #REGRET_KINDS} value; NSGA-II is a heuristic, so the
-   * oracle front is not optimal).
+   * Per estimator: the median and quartiles of each regret, and in how many runs it beats the
+   * oracle (possible, since NSGA-II is a heuristic).
    */
   public static Table regret(final StudyRows rows) {
     final List<String> columns =
@@ -407,9 +396,8 @@ public final class StudyTables {
   }
 
   /**
-   * Descriptive, with no tests: per source project of the bound issues, the runs and
-   * benchmark instances, and each competitor's met share (mean over its ok runs of that project),
-   * one column per competitor; the projects with most runs first.
+   * Descriptive only: each competitor's mean met share per source project, projects with most runs
+   * first.
    */
   public static Table byProject(final StudyRows rows) {
     final List<CompetitorRow> competitors =
@@ -464,9 +452,8 @@ public final class StudyTables {
       List.of("better", "same", "worse", "too few runs");
 
   /**
-   * Per analogy and regression competitor and per extra: the runs judged, how many of them have
-   * gaps against the matched constant (it and the constant ok), and the median and quartiles over
-   * those of the matched constant's factor, the met-share gap and the cost gap.
+   * Per analogy and regression competitor and per extra: the median and quartiles of the matched
+   * constant's factor, the met-share gap and the cost gap.
    */
   public static Table gap(final StudyRows rows) {
     final List<String> columns =
@@ -506,14 +493,10 @@ public final class StudyTables {
   }
 
   /**
-   * Per benchmark instance, each analogy and regression competitor's met-share gap against the
-   * matched constant tested against 0 over the runs that have one: the one-sample
-   * two-sided Wilcoxon signed-rank test of gap != 0, with Holm's correction over the competitors
-   * tested in that benchmark instance. Effect: the mean and median gap, and the shares of the runs
-   * with a gap above 0 and below 0. Runs without a gap are left out and counted. outcome: better,
-   * the same or worse (Holm p < {@link #ALPHA}, direction from the signed ranks), or too few runs
-   * (fewer than {@link Statistics#MIN_PAIRS} runs whose gap is not 0). The cost gap is not tested:
-   * it follows the shape of each base's front.
+   * Per instance, each analogy and regression competitor's met-share gap tested against 0 over its
+   * runs: two-sided Wilcoxon signed-rank with Holm's correction over the competitors tested in the
+   * instance. A test needs at least {@link Statistics#MIN_PAIRS} runs with a nonzero gap. The cost
+   * gap is not tested, since it follows the shape of each estimator's front.
    */
   public static Table gapTests(final StudyRows rows) {
     final Table table =

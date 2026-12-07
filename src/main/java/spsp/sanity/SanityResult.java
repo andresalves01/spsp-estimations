@@ -6,11 +6,8 @@ import java.util.List;
 import spsp.data.Benchmark;
 
 /**
- * The runs of the sanity check on one original instance.
- *
- * @param benchmark the benchmark instance
- * @param fronts one (cost, duration) array per run, empty for a run with no feasible plan
- * @param evaluations the NSGA-II budget of each run
+ * The runs of the sanity check on one original instance; a run with no feasible plan has an empty
+ * front.
  */
 public record SanityResult(Benchmark benchmark, List<double[][]> fronts, int evaluations) {
 
@@ -22,7 +19,7 @@ public record SanityResult(Benchmark benchmark, List<double[][]> fronts, int eva
     return (int) fronts.stream().filter(front -> front.length == 0).count();
   }
 
-  /** The best front over all runs, the role of the paper's reference Pareto front. */
+  /** The best front over all runs, which plays the role of the paper's reference front. */
   public double[][] bestFront() {
     final List<double[]> points = new ArrayList<>();
     fronts.forEach(front -> points.addAll(Arrays.asList(front)));
@@ -35,8 +32,8 @@ public record SanityResult(Benchmark benchmark, List<double[][]> fronts, int eva
   }
 
   /**
-   * The cost infimum with continuous dedications: every task done almost only by the cheapest
-   * employee, the others holding a vanishing share only to cover skills.
+   * The lowest cost with continuous dedications: each task done almost only by the cheapest
+   * employee, the others holding a tiny share just to cover skills.
    */
   public double continuousCostFloor() {
     return Arrays.stream(benchmark.efforts()).sum()

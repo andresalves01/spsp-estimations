@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import spsp.data.Issue;
 import spsp.data.TccData;
 
-/** The calibration ladder, from the training error factors. */
+/** The calibration factors, from the training error factors. */
 class CalibrationTest {
 
   private static final double TOLERANCE = 1e-12;

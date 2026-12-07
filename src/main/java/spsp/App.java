@@ -9,24 +9,7 @@ import spsp.cli.CommandFailedException;
 import spsp.cli.Help;
 import spsp.cli.UsageException;
 
-/**
- * The {@code spsp} launcher: selects a command, hands it the rest of the command line and turns
- * the way it ended into an exit code. Nothing else lives here.
- *
- * <p>The packages below it:
- *
- * <pre>
- *   spsp.cli           the command runner, the help, one runner per command
- *   spsp.data          data/: the Malaga instances and the TCC tables
- *   spsp.instance      an instance from a benchmark instance, a run seed and the data
- *   spsp.planning      the planning approaches, by name
- *   spsp.evaluation    cost, duration and violations of plans over scenarios
- *   spsp.optimisation  the jMetal problem, NSGA-II, the final front
- *   spsp.study         seeds, records and their store, judging, study summaries
- *   spsp.analysis      tables, statistics, figures, the article's assets
- *   spsp.sanity        the sanity check against Chicano et al. (2011)
- * </pre>
- */
+/** The {@code spsp} launcher: runs a command and turns how it ended into an exit code. */
 public final class App {
 
   /** A command that stopped on a condition the user has to fix, or that threw. */

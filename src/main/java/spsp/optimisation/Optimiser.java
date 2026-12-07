@@ -13,18 +13,15 @@ import spsp.instance.Instance;
 import spsp.planning.PlanningInputs;
 
 /**
- * NSGA-II as Chicano et al. (2011) ran it in jMetal: population 100, SBX with probability 0.9 and
- * distribution index 20, polynomial mutation with probability 1/n and distribution index 20, binary
- * tournament on rank and crowding distance, and a given number of evaluations (100,000 in the
- * study, as in Chicano et al. 2011).
+ * NSGA-II with the settings of Chicano et al. (2011): population 100, SBX (probability 0.9, index
+ * 20), polynomial mutation (1/n, index 20) and binary tournament.
  *
- * <p>Constraints are handled by Deb et al.'s (2002) constraint domination on the overall
- * constraint violation, the sum of the violations. jMetal 6's NSGA-II ranks without
- * constraints unless given a comparator that has them, so {@link
+ * <p>Constraints use Deb's constraint domination on the summed violations. jMetal 6's NSGA-II
+ * ignores constraints unless it gets a comparator that handles them, so {@link
  * DominanceWithConstraintsComparator} is passed explicitly.
  *
- * <p>One optimisation is reproducible from its seed, also with other optimisations running at the
- * same time in other threads ({@link PerThreadRandom}); it runs entirely on the calling thread.
+ * <p>Each optimisation is reproducible from its seed, even with others running in parallel ({@link
+ * PerThreadRandom}).
  */
 public final class Optimiser {
 

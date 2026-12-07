@@ -8,13 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The options given to one command, parsed by hand against the options it declares (no CLI
- * library, as in the TCC).
- *
- * <p>Every option is {@code --name} followed by its values: one, or for an option that takes
- * several, every token up to the next {@code --}. An option the command does not declare, a
- * missing value, a stray value or a second value given to a one-value option is a {@link
- * UsageException}. Defaults belong to the command, which reads absent options as empty.
+ * The options given to one command, parsed against the options it declares. Each option is {@code
+ * --name} followed by one value, or several up to the next {@code --}.
  */
 public final class Arguments {
 
@@ -57,7 +52,6 @@ public final class Arguments {
     return new Arguments(values);
   }
 
-  /** Whether the option was given. */
   public boolean has(final String name) {
     return values.containsKey(name);
   }
@@ -73,7 +67,6 @@ public final class Arguments {
     return given == null ? Optional.empty() : Optional.of(given.get(given.size() - 1));
   }
 
-  /** The option's value as an integer, when given. */
   public Optional<Integer> integer(final String name) throws UsageException {
     final Optional<String> text = string(name);
     if (text.isEmpty()) {
@@ -86,7 +79,6 @@ public final class Arguments {
     }
   }
 
-  /** The option's value as a path, when given. */
   public Optional<Path> path(final String name) {
     return string(name).map(Path::of);
   }

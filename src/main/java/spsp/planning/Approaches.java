@@ -15,8 +15,7 @@ import spsp.instance.Instance;
 import spsp.study.RunRecord;
 
 /**
- * The registry of planning approaches, keyed by {@link ApproachNames}: the three base guesses,
- * the probabilistic extra and the oracle, the ceiling.
+ * The planning approaches, by name: the three estimators, the probabilistic extra and the oracle.
  */
 public final class Approaches {
 
@@ -36,11 +35,7 @@ public final class Approaches {
     REGISTRY.put(ApproachNames.ORACLE, Approaches::oracle);
   }
 
-  /**
-   * The approach of a name.
-   *
-   * @throws IllegalArgumentException for an unknown name
-   */
+  /** The approach with this name (IllegalArgumentException if there is none). */
   public static Approach get(final String name) {
     final Approach approach = REGISTRY.get(name);
     if (approach == null) {
@@ -50,15 +45,11 @@ public final class Approaches {
     return approach;
   }
 
-  /** Every registered approach's name, in the order of {@link ApproachNames#ALL}. */
   public static List<String> names() {
     return List.copyOf(REGISTRY.keySet());
   }
 
-  /**
-   * Whether an approach is a ceiling (the oracle): it reads the observed durations, is no
-   * competitor, and a grid runs it only when named.
-   */
+  /** Whether the approach is a ceiling (the oracle), which a grid runs only when named. */
   public static boolean isCeiling(final String name) {
     get(name);
     return ApproachNames.CEILINGS.contains(name);
@@ -73,29 +64,25 @@ public final class Approaches {
   }
 
   /**
-   * Plans every task with the analogy base guess of its bound issue, at factor 1. The
-   * fallback for issues without an analogy (the training median) is filled by {@link TccData}.
+   * Plans every task with the analogy estimate of its issue (the training median when there is
+   * none).
    */
   public static PlanningInputs analogy(
       final Instance instance, final List<Issue> training, final long seed) {
     return PlanningInputs.deterministic(instance.analogies());
   }
 
-  /** Plans every task with the TCC's guess (the Início linear estimate) of its bound issue. */
+  /** Plans every task with the regression estimate of its issue (the TCC's model). */
   public static PlanningInputs regression(
       final Instance instance, final List<Issue> training, final long seed) {
     return PlanningInputs.deterministic(instance.estimates());
   }
 
   /**
-   * Plans with the estimates and promises the P90 over {@link #N_SCENARIOS} scenarios: each task's
-   * error factors are drawn, with replacement, from the training error factors of its issue type,
-   * and a scenario's effort is estimate x factor.
-   *
-   * <p>Unknown, Wish and Test use the pooled training factors ({@link #POOLED_TYPES}); so does a
-   * type with no training issue (the data has none). The draws come from one {@link
-   * Random} seeded with the approach seed, task by task, once per run: every evaluation of the run
-   * shares the scenarios.
+   * Plans with the estimates and promises the P90 over {@link #N_SCENARIOS} scenarios. In each
+   * scenario a task's effort is its estimate times an error factor drawn from the training issues
+   * of the same type; the {@link #POOLED_TYPES} draw from all of them. The scenarios are drawn once
+   * per run, from the approach seed.
    */
   public static PlanningInputs probabilistic(
       final Instance instance, final List<Issue> training, final long seed) {
@@ -131,10 +118,8 @@ public final class Approaches {
   }
 
   /**
-   * Plans every task with the observed duration of its bound issue, at factor 1.
-   *
-   * <p>The only approach that reads the observed durations: the ceiling of what planning could
-   * achieve, never a competitor. Its promises equal its realised outcomes.
+   * Plans every task with the observed duration of its issue: the ceiling, never a competitor. Its
+   * promises equal its realised values.
    */
   public static PlanningInputs oracle(
       final Instance instance, final List<Issue> training, final long seed) {

@@ -7,17 +7,16 @@ import java.util.List;
 import spsp.evaluation.Evaluator;
 
 /**
- * The plans an optimisation returns: the feasible, non-dominated plans of the last
- * population, distinct after rounding to the eight levels, sorted by cost then duration (then by
- * their levels in lexicographic order).
+ * The feasible non-dominated plans of the last population, without duplicates after rounding,
+ * sorted by cost and then duration.
  *
  * @param planLevels P x E x T, each plan's dedications as levels 0 to {@link Evaluator#LEVELS}
- * @param promises P x 2, each plan's promised cost and duration (the objectives it was scored on)
+ * @param promises P x 2, the cost and duration each plan was optimised on
  * @param evaluations how many solutions the optimisation evaluated
  */
 public record FinalFront(int[][][] planLevels, double[][] promises, int evaluations) {
 
-  /** P, the number of plans; 0 when the last population held no feasible plan. */
+  /** Number of plans; 0 when the last population had no feasible plan. */
   public int size() {
     return planLevels.length;
   }
@@ -74,7 +73,6 @@ public record FinalFront(int[][][] planLevels, double[][] promises, int evaluati
         evaluations);
   }
 
-  /** Whether {@code a} is at most {@code b} in every objective and less in one (minimising). */
   private static boolean dominates(final double[] a, final double[] b) {
     boolean better = false;
     for (int i = 0; i < a.length; i++) {

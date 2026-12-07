@@ -15,15 +15,12 @@ import spsp.optimisation.Optimiser;
 import spsp.study.Seeds;
 
 /**
- * The sanity check against Chicano et al. (2011), Figs. 2-6: the deterministic NSGA-II
- * of the study, run several times on each original instance ({@link OriginalInstance}).
- *
- * <p>Each run's seed is derived from ("sanity", benchmark name, run), so the runs are
- * reproducible; each optimisation runs on its own thread.
+ * The sanity check against Chicano et al. (2011), Figs. 2-6: the study's NSGA-II, run several times
+ * on each original instance with seeds derived from ("sanity", instance, run).
  */
 public final class SanityCheck {
 
-  /** Shen et al. (2016) draw their attainment figure from 31 runs; odd, so the median is a run. */
+  /** 31 runs, as in Shen et al. (2016); odd, so the median is a run. */
   public static final int DEFAULT_RUNS = 31;
 
   /** The instances of Figs. 2-6, then one group-2 instance of each T. */
@@ -33,12 +30,7 @@ public final class SanityCheck {
               Stream.of("inst10-5-10-5", "inst20-10-10-5", "inst30-15-10-5"))
           .toList();
 
-  /**
-   * A group-1 name from {@code data/instances/chicano-2011-figures}, a group-2 name or a {@code
-   * .conf} path.
-   *
-   * @throws IllegalArgumentException when there is no such instance
-   */
+  /** A group-1 name, a group-2 name or a {@code .conf} path. */
   public static Benchmark load(final String nameOrPath) {
     if (Files.isRegularFile(Repo.originalInstancesDir().resolve(nameOrPath + ".conf"))) {
       return Benchmarks.loadOriginal(nameOrPath);

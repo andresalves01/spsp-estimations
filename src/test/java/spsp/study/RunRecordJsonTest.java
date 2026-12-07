@@ -21,7 +21,7 @@ class RunRecordJsonTest {
     }
   }
 
-  /** A record written by the Python grid (front cut to two plans): today's structure. */
+  /** A record written by the Python version (front cut to two plans). */
   @Test
   void readsAPythonRecordAndWritesTheSameJson() throws IOException {
     final String python = resource("oracle.json");

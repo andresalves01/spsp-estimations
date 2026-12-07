@@ -27,12 +27,8 @@ import spsp.study.StudySummary.Pair;
 import spsp.study.StudySummary.Regret;
 
 /**
- * Records and study summaries as JSON.
- *
- * <p>The mapping is written out field by field on Jackson's tree model, so the JSON names stay
- * visible and no annotation decides them. A NaN or infinite double is written as null, so the file
- * is strict JSON, and a null is read back as NaN. Plans are integer levels. The output is compact,
- * one line, with no space after the separators.
+ * Records and study summaries as JSON, written field by field on Jackson's tree model. NaN and
+ * infinity are written as null and read back as NaN.
  */
 public final class Json {
 

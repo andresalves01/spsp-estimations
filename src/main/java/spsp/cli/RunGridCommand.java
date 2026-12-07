@@ -10,10 +10,8 @@ import spsp.planning.Approaches;
 import spsp.study.Grid;
 
 /**
- * {@code spsp run-grid [--benchmarks NAME...] [--runs RUN...] [--approaches NAME...] [--evals N]
- * [--jobs N] [--results DIR]}: every (benchmark instance, run, approach) not yet stored ({@link
- * Grid}), by default the 18 benchmark instances, runs 0-29, every approach but the
- * oracle, 100,000 evaluations, one job per core, {@code results/}.
+ * {@code spsp run-grid}: runs every (instance, run, approach) not yet stored. By default: the 18
+ * instances, runs 0-29, every approach but the oracle, 100,000 evaluations and one job per core.
  */
 final class RunGridCommand implements CommandRunner {
 
@@ -41,8 +39,7 @@ final class RunGridCommand implements CommandRunner {
     try {
       grid.run(System.out);
     } catch (final IllegalArgumentException e) {
-      // refused before anything ran: an unknown benchmark instance, records of another
-      // schema, or records of this grid with another number of evaluations
+      // refused before anything ran: unknown instance, other schema or other number of evaluations
       throw new CommandFailedException("run-grid: " + e.getMessage());
     }
   }

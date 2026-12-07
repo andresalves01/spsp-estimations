@@ -11,18 +11,12 @@ import spsp.study.StudyJudging;
 import spsp.study.StudySummary;
 
 /**
- * The run the article draws: the fronts of one run, chosen by a rule rather than by eye, so the
- * figure shows what the study's runs usually look like.
+ * The run the article draws, chosen by a rule so that it shows a typical run.
  *
- * <p>The benchmark instance is the first with T = 20 tasks in name order (the middle size), else
- * the first. Of its runs, the one drawn is the run in which the constant at the mean rung is most
- * typical: its median over plans of realised / promised duration is the closest to the median of
- * that value over the instance's runs. With an even number of runs the two middle ones are equally
- * close, and the tie goes to the lower run.
- *
- * <p>The CSV ({@link #FILE}) holds that run's (cost, duration) points in three series: {@code
- * promised}, the constant's promises at the mean rung; {@code realised}, the same plans with the
- * observed durations; and {@code oracle}, the oracle's front.
+ * <p>The instance is the first with T = 20 tasks (else the first). Of its runs, it picks the one
+ * where the constant at the mean rung has the median realised / promised duration closest to the
+ * median over the instance's runs; ties go to the lower run. The CSV holds three series: the
+ * constant's promises, the same plans' realised values and the oracle's front.
  */
 final class TypicalRun {
 

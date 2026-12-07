@@ -12,19 +12,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The TCC's tables in {@code data/tcc-errors/}: the training and test issues and the experience
- * pool. Plain values, no modelling logic.
- *
- * <p>The training issues (the TCC's inner validation set, {@code
- * similarity-inner-predictions.tsv}) are what the approaches and the calibration factors learn
- * from. The test issues (the temporal test set, {@code similarity-test-predictions.tsv}) are bound
- * to the tasks of an instance. Each issue gets its type from {@code issue-types.tsv} and its
- * analogy from {@code analogy.tsv}; a missing analogy becomes the training median, as in the TCC.
- *
- * @param training the 697 training issues, in file order
- * @param test the 996 test issues, in file order
- * @param experience the executor's total lines of code at issue start, one per study issue whose
- *     value is known (1,399, {@code experience.tsv}): the pool employees' experience is drawn from
+ * The TCC tables in {@code data/tcc-errors/}: the training issues, which the approaches and the
+ * calibration learn from; the test issues, which are bound to the tasks; and the experience values
+ * the employees are drawn from. A missing analogy becomes the training median, as in the TCC.
  */
 public record TccData(List<Issue> training, List<Issue> test, double[] experience) {
 
@@ -71,14 +61,13 @@ public record TccData(List<Issue> training, List<Issue> test, double[] experienc
   }
 
   /**
-   * The median observed duration of the training issues, in business days: the TCC's global
-   * median, the constant base guess and the analogy's fallback (5 on the repo's data).
+   * Median observed duration of the training issues (5 business days): the constant estimate and
+   * the analogy's fallback.
    */
   public double trainingMedian() {
     return median(training.stream().mapToDouble(Issue::observed).toArray());
   }
 
-  /** The usual median: the middle value, or the mean of the two middle ones. */
   public static double median(final double[] values) {
     if (values.length == 0) {
       return Double.NaN;

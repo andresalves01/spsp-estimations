@@ -6,19 +6,13 @@ import org.uma.jmetal.util.pseudorandom.PseudoRandomGenerator;
 import org.uma.jmetal.util.pseudorandom.impl.JavaRandomGenerator;
 
 /**
- * jMetal's random singleton made per thread, so that optimisations running at the same time in
- * one process each draw from their own seeded stream.
+ * Makes jMetal's global random generator per thread, so that optimisations running in parallel each
+ * use their own seeded stream.
  *
- * <p>jMetal 6 draws through the process-wide {@link JMetalRandom}: the initial population ({@code
- * DefaultDoubleSolution}), SBX and polynomial mutation by default, and the binary tournament
- * ({@code ListUtils.randomSelectionWithoutReplacement}), which takes no generator of its own. This
- * class installs, once, a generator behind the singleton that hands each call to the calling
- * thread's own {@link JavaRandomGenerator} ({@code java.util.Random}, jMetal's default). {@link
- * #seeded} gives the thread a generator seeded for one optimisation and takes it away after. A
- * thread with no seeded generator gets an unseeded one, as jMetal would give it.
- *
- * <p>This holds because jMetal's NSGA-II with a sequential evaluator draws only on the thread that
- * runs it.
+ * <p>jMetal draws the initial population, SBX, the mutation and the tournament from the process-
+ * wide {@link JMetalRandom}. This class puts behind it a generator that forwards each call to the
+ * calling thread's own {@link JavaRandomGenerator}. That works because NSGA-II with a sequential
+ * evaluator only draws on the thread that runs it.
  */
 final class PerThreadRandom implements PseudoRandomGenerator {
 

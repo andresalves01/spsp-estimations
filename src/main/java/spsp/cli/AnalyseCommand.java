@@ -13,12 +13,7 @@ import spsp.analysis.Table;
 import spsp.data.Repo;
 import spsp.study.RecordsStore;
 
-/**
- * {@code spsp analyse [--results DIR] [--out DIR] [--figure-benchmark NAME --figure-run N]}: every
- * study table and figure ({@link StudyAnalysis}) from the stored records and study summaries into
- * {@code --out} (default {@code <results>/study-analysis}), then the main tables and the files
- * written.
- */
+/** {@code spsp analyse}: every study table and figure, from the stored records and summaries. */
 final class AnalyseCommand implements CommandRunner {
 
   @Override
@@ -36,8 +31,7 @@ final class AnalyseCommand implements CommandRunner {
     try {
       written = StudyAnalysis.write(new RecordsStore(results), out, figure);
     } catch (final IllegalStateException | IllegalArgumentException e) {
-      // a run without a study summary or with a stale one, no summaries at all, or a figure run
-      // that has none: the message says what to run
+      // the message says what to run
       throw new CommandFailedException("analyse: " + e.getMessage());
     }
     print(written, System.out);

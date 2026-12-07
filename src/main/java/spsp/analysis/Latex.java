@@ -78,10 +78,7 @@ final class Latex {
     return escape(label).replace("·", "$\\cdot$");
   }
 
-  /**
-   * A number with {@code digits} decimals, the exact binary value rounded half to even; "--" when
-   * missing.
-   */
+  /** A number with {@code digits} decimals, rounded half to even; "--" when missing. */
   static String number(final double value, final int digits) {
     if (Double.isNaN(value)) {
       return "--";

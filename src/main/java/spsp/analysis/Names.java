@@ -8,8 +8,7 @@ import spsp.planning.ApproachNames;
 import spsp.study.StudySummary;
 
 /**
- * The analysis's names and English labels, declared once: the base and rung labels, the extras
- * and the comparisons ("Regression · P80" for {@code regression-p80}).
+ * The analysis's names and English labels, such as "Regression · P80" for {@code regression-p80}.
  */
 final class Names {
 
@@ -23,11 +22,7 @@ final class Names {
   static final Map<String, String> SHORT_BASES =
       ordered("constant", "C", "analogy", "A", "regression", "R");
 
-  /**
-   * An extra row's label. The extras ({@link StudySummary#EXTRAS}) are judged like the
-   * competitors from the stored records but outside the calibration ladder, by {@code
-   * StudyJudging.extras}.
-   */
+  /** An extra row's label. */
   record Extra(String name, String label) {}
 
   static final List<Extra> EXTRAS =
@@ -35,17 +30,13 @@ final class Names {
           new Extra(StudySummary.EXTRAS.get(0), "Regression · uncalibrated (extra)"),
           new Extra(StudySummary.EXTRAS.get(1), "Probabilistic (extra)"));
 
-  /** A compared base and its reference base: at each rung, analogy and regression vs constant. */
+  /** A compared estimator and its reference: analogy and regression against the constant. */
   record Comparison(String base, String reference) {}
 
   static final List<Comparison> COMPARISONS =
       List.of(new Comparison("analogy", "constant"), new Comparison("regression", "constant"));
 
-  /**
-   * Schedule to the approach whose realised front it is, for the hypervolume: each base's (shared
-   * by its rungs), and the probabilistic approach's as an extra measured against the bases'
-   * reference front.
-   */
+  /** Schedule to the approach whose realised front it is, for the hypervolume. */
   static final Map<String, String> HYPERVOLUME_SCHEDULES = hypervolumeSchedules();
 
   private Names() {}

@@ -9,15 +9,9 @@ import spsp.data.Benchmark;
 import spsp.data.Issue;
 
 /**
- * The scheduling structure of a benchmark instance plus, once built by {@link InstanceBuilder},
- * the real test issues its tasks are bound to and its employees' experience.
- *
- * <p>Tasks are indexed 0..T-1 and employees 0..E-1. {@code requiredSkills} is T x K and {@code
- * employeeSkills} is E x K (K, the benchmark instance's number of skills). An instance built by
- * hand, such as the original Málaga instance of the sanity check, has no seed, no source project,
- * no bound issues and no experience, and keeps the salaries it is given.
- *
- * <p>Arrays are shared, not copied: treat them as read-only.
+ * A benchmark's scheduling structure plus, once built by {@link InstanceBuilder}, the issues bound
+ * to its tasks and the employees' experience. An instance built by hand (the sanity check's) has
+ * none of these. Arrays are not copied.
  */
 public final class Instance {
 
@@ -32,16 +26,7 @@ public final class Instance {
   private final double[] experience;
   private final int[] topologicalOrder;
 
-  /**
-   * An instance with every field.
-   *
-   * @param seed the run seed it was built from, if any
-   * @param sourceProject the test source project its tasks are bound to, or null
-   * @param issues one bound issue per task in task order, or none for an instance built by hand
-   * @param experience each employee's total lines of code, or null for an instance
-   *     built by hand
-   * @throws IllegalArgumentException when the sizes disagree or the precedence graph has a cycle
-   */
+  /** Checks that the sizes agree and that the precedence graph has no cycle. */
   public Instance(
       final String benchmark,
       final int[][] predecessors,
@@ -122,7 +107,6 @@ public final class Instance {
         experience);
   }
 
-  /** The benchmark instance's name, such as {@code inst10-5-10-5}. */
   public String benchmark() {
     return benchmark;
   }
@@ -147,22 +131,18 @@ public final class Instance {
     return salaries;
   }
 
-  /** The run seed the instance was built from; empty for an instance built by hand. */
   public OptionalLong seed() {
     return seed;
   }
 
-  /** The test source project the tasks are bound to; null for an instance built by hand. */
   public String sourceProject() {
     return sourceProject;
   }
 
-  /** The bound issue of each task, in task order; empty for an instance built by hand. */
   public List<Issue> issues() {
     return issues;
   }
 
-  /** Each employee's total lines of code; null for an instance built by hand. */
   public double[] experience() {
     return experience;
   }
@@ -172,32 +152,29 @@ public final class Instance {
     return topologicalOrder;
   }
 
-  /** T, the number of tasks. */
   public int nTasks() {
     return predecessors.length;
   }
 
-  /** E, the number of employees. */
   public int nEmployees() {
     return salaries.length;
   }
 
-  /** K, the number of skills. */
   public int nSkills() {
     return requiredSkills.length == 0 ? 0 : requiredSkills[0].length;
   }
 
-  /** The regression base guess (the TCC's estimate) of each task's bound issue, length T. */
+  /** The regression estimate of each task's issue. */
   public double[] estimates() {
     return column(Issue::estimate);
   }
 
-  /** The analogy base guess of each task's bound issue, length T. */
+  /** The analogy estimate of each task's issue. */
   public double[] analogies() {
     return column(Issue::analogy);
   }
 
-  /** The observed duration of each task's bound issue, length T. Only judging may read it. */
+  /** The observed duration of each task's issue. Only the judging reads it. */
   public double[] observed() {
     return column(Issue::observed);
   }

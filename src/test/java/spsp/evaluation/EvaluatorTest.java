@@ -8,12 +8,7 @@ import spsp.instance.Instance;
 
 /**
  * The evaluator. Expected values are worked out by hand from Chicano et al. (2011) and Minku et al.
- * (2014, Algorithm 1): tasks start when all their predecessors end; between two task
- * finishes, an employee whose dedications to the running tasks sum to more than 1 has them all
- * divided by that sum; a task progresses at the sum of its normalised dedications; cost = salary x
- * normalised dedication x time. With no overwork this is Chicano's closed form: task duration =
- * effort / sum of dedications, project duration = longest path, cost = sum of salary x dedication x
- * task duration.
+ * (2014, Algorithm 1).
  */
 class EvaluatorTest {
 
@@ -303,7 +298,7 @@ class EvaluatorTest {
     assertEquals(4, Evaluator.level(3.5 / 7));
   }
 
-  /** The factor ladder relies on it. */
+  /** The calibration factors rely on it. */
   @Test
   void effortsTimesKGivePlanValuesTimesKAlsoWithOverwork() {
     final Evaluator evaluator =

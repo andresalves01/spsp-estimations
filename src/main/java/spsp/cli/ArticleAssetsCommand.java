@@ -6,10 +6,7 @@ import java.util.List;
 import spsp.analysis.article.ArticleAssets;
 import spsp.data.Repo;
 
-/**
- * {@code spsp article-assets [--results DIR] [--out DIR]}: the article's Portuguese tables and
- * its figure's data, from the study's CSVs alone.
- */
+/** {@code spsp article-assets}: the article's tables and figures, from the study's CSVs. */
 final class ArticleAssetsCommand implements CommandRunner {
 
   @Override

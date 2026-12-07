@@ -4,33 +4,18 @@ import java.util.Arrays;
 import spsp.instance.Instance;
 
 /**
- * The SPSP model of Chicano et al. (2011) with overwork normalised as in Minku et al. (2014),
- * scoring plans against effort scenarios.
+ * The SPSP model of Chicano et al. (2011), with overwork normalised as in Minku et al. (2014).
  *
- * <p>A plan is the dedication of each employee to each task (E x T), rounded here to the eight
- * levels 0, 1/7, ..., 1 of Alba & Chicano (2007). Given task efforts in days of one person full
- * time, each plan is simulated event by event, for every effort scenario (Minku et al. 2014,
- * Algorithm 1):
+ * <p>A plan gives each employee's dedication to each task (E x T), rounded to the eight levels 0,
+ * 1/7, ..., 1. It is simulated event by event (Minku et al. 2014, Algorithm 1): a task starts when
+ * its predecessors end; while tasks run, an employee whose dedications add up to more than 1 has
+ * them divided by that sum; a task progresses at the sum of its dedications; and the cost is salary
+ * x dedication over time.
  *
- * <ul>
- *   <li>a task starts when all its predecessors end, and every started task runs until its effort
- *       is done;
- *   <li>between two task finishes, an employee whose dedications to the running tasks sum to more
- *       than 1 has them all divided by that sum (an employee below 1 is never scaled up);
- *   <li>a task progresses at the sum of its normalised dedications; project duration = when the
- *       last task ends;
- *   <li>cost = integral over time of salary x normalised dedication.
- * </ul>
+ * <p>Overwork is repaired, so the only violations left are unstaffed tasks and required skills
+ * nobody on the task has. An unstaffed task takes no time and costs nothing.
  *
- * <p>A plan that never overloads anyone gets Chicano's closed form: task duration = effort / sum of
- * dedications, project duration = longest path, cost = sum over tasks of salary x dedication x task
- * duration.
- *
- * <p>Overwork is repaired, not constrained, so two constraint violations remain: unstaffed tasks
- * and required skills not covered.
- * An unstaffed task takes no time and costs nothing.
- *
- * <p>An evaluator holds only the instance's structure and is safe to share between threads.
+ * <p>Safe to share between threads.
  */
 public final class Evaluator {
 
@@ -43,11 +28,7 @@ public final class Evaluator {
   /** Index, in a row of {@link Evaluation#violations()}, of the uncovered required skills. */
   public static final int MISSING_SKILLS = 1;
 
-  /**
-   * A task finishes in the event step that leaves at most this share of its effort undone, so tasks
-   * that end at the same instant up to rounding finish together and start their successors
-   * together.
-   */
+  /** Tasks within this share of their effort finish together, so rounding does not split ties. */
   static final double FINISH_TOLERANCE = 1e-9;
 
   private final int nTasks;
@@ -59,9 +40,8 @@ public final class Evaluator {
   private final double[] salaries;
 
   /**
-   * The evaluator of an instance: its precedence graph, required and owned skills, and salaries
-   * (paid per day of full-time dedication). Its bound issues play no part: the efforts are given
-   * to {@link #evaluate}.
+   * The instance gives the precedence graph, the skills and the salaries (per day of full-time
+   * dedication). The efforts are passed to {@link #evaluate}.
    */
   public Evaluator(Instance instance) {
     final int[][] predecessors = instance.predecessors();
@@ -114,12 +94,7 @@ public final class Evaluator {
     return new Evaluation(cost, duration, violations);
   }
 
-  /**
-   * Scores one plan against S effort scenarios: an {@link Evaluation} with P = 1.
-   *
-   * @param plan E x T dedications in [0, 1], rounded here to the eight levels
-   * @param efforts S x T effort scenarios, in days of one person full time
-   */
+  /** Scores one plan (P = 1). */
   public Evaluation evaluate(double[][] plan, double[][] efforts) {
     final Plan rounded = new Plan(plan);
     final Simulation simulation = new Simulation(rounded);
@@ -142,10 +117,7 @@ public final class Evaluator {
     return (int) Math.rint(Math.min(1.0, Math.max(0.0, dedication)) * LEVELS);
   }
 
-  /**
-   * The unstaffed tasks, and the (task, required skill) pairs not owned by any employee assigned
-   * to the task (a dedication that rounds to level 0 does not assign).
-   */
+  /** Unstaffed tasks, and (task, skill) pairs that no employee assigned to the task has. */
   private int[] violations(Plan plan) {
     int unstaffed = 0;
     int missing = 0;
@@ -175,13 +147,13 @@ public final class Evaluator {
     return false;
   }
 
-  /** A plan on the levels, task by task: each task's staff, their levels and dedications. */
+  /**
+   * A plan rounded to levels, task by task: staff[t] are the employees with a nonzero level on t,
+   * level[t][i] their levels and dedication[t][i] = level[t][i] / LEVELS.
+   */
   private final class Plan {
-    /** staff[t] lists the employees with a nonzero level on task t, in ascending order. */
     final int[][] staff;
-    /** level[t][i] = k, the level of staff[t][i] on task t (its dedication is k / LEVELS). */
     final int[][] level;
-    /** dedication[t][i] = k / LEVELS, the rounded dedication of staff[t][i] to task t. */
     final double[][] dedication;
 
     Plan(double[][] plan) {
@@ -227,10 +199,9 @@ public final class Evaluator {
   }
 
   /**
-   * Minku et al.'s (2014) Algorithm 1 for one plan, run once per scenario on reused work arrays.
-   * Each step runs every ready task until the next one finishes, so the loop takes at most T steps.
-   * Each employee's load (its dedications over the running tasks) is kept in whole levels, where
-   * sums are exact, and changes only when a task starts or ends.
+   * Minku et al.'s (2014) Algorithm 1 for one plan, run once per scenario. Each step runs the ready
+   * tasks until the next one finishes, so there are at most T steps. Loads are kept in whole
+   * levels, where sums are exact.
    */
   private final class Simulation {
     private final Plan plan;
@@ -238,14 +209,12 @@ public final class Evaluator {
     private final double[] scaleOf;
     private final double[] remaining = new double[nTasks];
     private final double[] undoneAtFinish = new double[nTasks];
-    /** rate[r], the rate of running[r]. */
     private final double[] rate = new double[nTasks];
     private final int[] waiting = new int[nTasks];
     private final int[] released = new int[nTasks];
     /** running[0..nRunning-1], the running tasks, in no particular order. */
     private final int[] running = new int[nTasks];
     private final int[] load = new int[nEmployees];
-    /** scale[e] = scaleOf[load[e]]. */
     private final double[] scale = new double[nEmployees];
     private int nRunning;
     double duration;
@@ -255,7 +224,6 @@ public final class Evaluator {
       this.plan = plan;
       scaleOf = new double[LEVELS * nTasks + 1];
       for (int l = 0; l < scaleOf.length; l++) {
-        // Minku et al.'s factor 1 / max(1, load), exact, for a load of l levels (l / LEVELS)
         scaleOf[l] = (double) LEVELS / Math.max(l, LEVELS);
       }
     }
@@ -287,8 +255,7 @@ public final class Evaluator {
         }
         duration += step;
         cost += paidPerDay() * (step / LEVELS);
-        // the task that set the step is left with rounding error only; ties within the tolerance
-        // join it
+        // ties within the tolerance finish in the same step
         int nReleased = 0;
         int r = 0;
         while (r < nRunning) {
@@ -317,10 +284,7 @@ public final class Evaluator {
       this.cost = cost;
     }
 
-    /**
-     * A running task progresses at the sum of its normalised dedications (1 for an unstaffed task,
-     * which has nothing left to do), summed over its staff in ascending order.
-     */
+    /** Sum of the task's normalised dedications (1 for an unstaffed task). */
     private double rateOf(int task) {
       final int[] staff = plan.staff[task];
       final double[] dedication = plan.dedication[task];
@@ -332,8 +296,8 @@ public final class Evaluator {
     }
 
     /**
-     * An employee is paid for its normalised dedication over the running tasks, min(1, load): the
-     * sum of salary x min(LEVELS, load), to be divided by LEVELS.
+     * Daily cost of the running tasks: salary x min(1, load) per employee, in levels (divide by
+     * LEVELS).
      */
     private double paidPerDay() {
       double paid = 0.0;
@@ -345,7 +309,6 @@ public final class Evaluator {
       return paid;
     }
 
-    /** Starts a task: adds it to the running tasks and its levels to its staff's loads. */
     private void start(int task) {
       running[nRunning++] = task;
       addLoad(task, 1);

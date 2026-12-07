@@ -10,13 +10,9 @@ import spsp.data.TccData;
 import spsp.planning.ApproachNames;
 
 /**
- * The calibration ladder: each base guess's factors, learned from its
- * error factors r = observed / base guess on the training issues.
- *
- * <p>The mean rung is the ratio of sums, Σ observed / Σ base (Cochran 1977, ch. 6), which gets a
- * project's sums right on average for any base. P75, P80 and P90 are linear quantiles of r ({@link
- * #linearQuantile}). The constant base guesses the training median for every
- * issue, the analogy each issue's analogy and the regression each issue's TCC estimate.
+ * The calibration factors of each estimator, learned from the error factors r = observed / estimate
+ * of the training issues. The mean rung is the ratio of sums, Σ observed / Σ estimate (Cochran
+ * 1977), which gets a project's total right on average; P75, P80 and P90 are linear quantiles of r.
  */
 public final class Calibration {
 
@@ -26,10 +22,7 @@ public final class Calibration {
 
   private Calibration() {}
 
-  /**
-   * Base to rung to factor, both in the study's order ({@link StudySummary#BASES}, {@link
-   * StudySummary#RUNGS}), from the training issues.
-   */
+  /** Estimator to rung to factor, from the training issues. */
   public static Map<String, Map<String, Double>> factors(final List<Issue> training) {
     final double[] observed = training.stream().mapToDouble(Issue::observed).toArray();
     final double median = TccData.median(observed);
@@ -54,11 +47,7 @@ public final class Calibration {
     return Collections.unmodifiableMap(factors);
   }
 
-  /**
-   * The quantile at level {@code q} (0 to 1) of {@code values} with linear interpolation between
-   * the order statistics at position (n - 1) q (Hyndman and Fan type 7), interpolating from the
-   * nearer order statistic. NaN for no values.
-   */
+  /** Linear quantile (Hyndman and Fan type 7) at {@code q} in [0, 1]; NaN for no values. */
   public static double linearQuantile(final double[] values, final double q) {
     if (values.length == 0) {
       return Double.NaN;

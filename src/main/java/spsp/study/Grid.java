@@ -24,26 +24,14 @@ import spsp.data.TccData;
 import spsp.planning.Approaches;
 
 /**
- * Every (benchmark instance, run, approach) of a grid whose record is not stored yet, run on
- * {@code jobs} threads, one optimisation per thread at a time.
+ * Runs every (instance, run, approach) of a grid whose record is not stored yet, on {@code jobs}
+ * threads.
  *
- * <p>A stored record is kept when it succeeded or failed for want of a feasible plan, which is a
- * deterministic outcome of its seeds and evaluations; a record that ended in an exception is run
- * again, since its cause may be fixed by now. An exception inside one job is stored as a failed
- * record ({@link Runner}) and the grid goes on. A results folder that holds records of this grid
- * with another number of evaluations is refused before anything runs, so a quick test never mixes
- * with the study; so is one whose run folders hold a record of another schema, whose instances
- * this version does not build. One progress line is printed per finished record.
- *
- * <p>Each record depends on its seeds only, whatever the number of jobs: every optimisation draws
- * from its own thread's generator ({@code spsp.optimisation.PerThreadRandom}).
- *
- * @param benchmarks names in {@code data/instances/} or {@code .conf} paths
- * @param runs the run numbers
- * @param approaches the planning approaches ({@link #defaultApproaches()} leaves out the oracle)
- * @param evaluations the NSGA-II budget of each record
- * @param results the results folder
- * @param jobs how many records run at once
+ * <p>Records that succeeded or found no feasible plan are kept; those that ended in an exception
+ * run again. A failure inside a job is stored as a failed record and the grid goes on. A results
+ * folder with records of another number of evaluations or another schema is refused, so a quick
+ * test never mixes with the study. Each record depends only on its seeds, whatever the number of
+ * jobs.
  */
 public record Grid(
     List<String> benchmarks,
@@ -62,21 +50,12 @@ public record Grid(
   /** What one invocation did. */
   public record Summary(int ran, int skipped, int failed) {}
 
-  /**
-   * Every registered approach but the ceilings (the oracle), which run only when named.
-   */
+  /** Every approach except the oracle, which only runs when named. */
   public static List<String> defaultApproaches() {
     return Approaches.names().stream().filter(name -> !Approaches.isCeiling(name)).toList();
   }
 
-  /**
-   * Runs the records not stored yet, printing to {@code out} one line before, one per finished
-   * record and one after.
-   *
-   * @throws IllegalArgumentException for an unknown approach or benchmark instance, two benchmark
-   *     instances with the same name, a record of another schema in a run folder of this grid, or
-   *     stored records of this grid with another number of evaluations; nothing has run then
-   */
+  /** Runs the missing records, printing one progress line per record. */
   public Summary run(final PrintStream out) {
     final List<String> unknown =
         approaches.stream().filter(name -> !Approaches.names().contains(name)).toList();
@@ -198,9 +177,8 @@ public record Grid(
   }
 
   /**
-   * Refuses the grid when a run folder it would write to holds a record of another schema: its
-   * instance is not the one this version builds, so judging the
-   * run would mix the two.
+   * Refuses a run folder that holds a record of another schema, whose instance would not match this
+   * version's.
    */
   private void refuseOtherSchemas(final RecordsStore store, final List<Job> grid) {
     final Set<Path> runDirs = new LinkedHashSet<>();

@@ -3,10 +3,7 @@ package spsp.cli;
 import java.io.PrintStream;
 import java.util.Set;
 
-/**
- * The {@code help} text: what the launcher is for, then every command in the order a study takes
- * them, each with its description and options, as written in {@link Command}.
- */
+/** The {@code help} text: what the launcher does and every command with its options. */
 public final class Help {
 
   private static final Set<String> ALIASES = Set.of("help", "--help", "-h");

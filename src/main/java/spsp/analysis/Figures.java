@@ -13,10 +13,8 @@ import spsp.study.StudyJudging;
 import spsp.study.StudySummary;
 
 /**
- * The study's two figures, each as CSV data plus a pgfplots {@code .tex} (a {@code figure} that
- * reads those CSVs from the folder LaTeX runs in): the pooled front of the competitors with the
- * constant's exact curve, and one run's promises and realised outcomes. The figure CSVs hold only
- * ASCII, numbers and 0/1 flags, so pgfplots reads them as they are.
+ * The study's two figures as CSV data plus a pgfplots {@code .tex}: the pooled front of the
+ * competitors with the constant's curve, and one run's promises and realised values.
  */
 final class Figures {
 
@@ -27,7 +25,7 @@ final class Figures {
   private static final Map<String, String> BASE_MARKS =
       Map.of("constant", "*", "analogy", "square*", "regression", "triangle*");
 
-  /** An extra's mark and colour, by name in alphabetical order (the figures' colour order). */
+  /** An extra's mark and colour. */
   private static final Map<String, String[]> EXTRA_STYLE =
       new TreeMap<>(
           Map.of(
@@ -67,11 +65,8 @@ final class Figures {
   // --- pooled front ---------------------------------------------------------------------------
 
   /**
-   * Per competitor and extra judged in some run, its mean met share against its median promised
-   * duration and cost (each over the run's shortest realised value), from the pooled competitors
-   * table; on_front marks the pooled three-factor front of the competitors (the extras are drawn,
-   * not counted). The constant's exact curve is drawn over the competitors' range of promised
-   * duration.
+   * Per competitor and extra: its mean met share against its median promised duration and cost,
+   * from the pooled competitors table, with the constant's curve over the same range.
    */
   static Figure pooledFront(
       final StudyRows rows, final Table competitors, final String identical, final String whole) {
@@ -255,10 +250,9 @@ final class Figures {
   // --- one run --------------------------------------------------------------------------------
 
   /**
-   * One run: for each base, its plans' realised outcomes with the observed durations, the same at
-   * every rung, and each rung's promises, the plan values times the rung's factor, flagged met
-   * when the realised cost and duration are both at most the promise. One CSV row per (base, rung,
-   * plan); {@code code} = 100 base + 10 rung + met picks a series in pgfplots.
+   * One run: each estimator's plans with their realised values and, per rung, their promises (plan
+   * values times the factor), flagged met or not. {@code code} = 100 base + 10 rung + met selects a
+   * series in pgfplots.
    */
   static Figure oneRun(
       final RecordsStore store,

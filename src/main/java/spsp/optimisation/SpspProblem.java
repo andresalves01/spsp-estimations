@@ -11,20 +11,14 @@ import spsp.study.Calibration;
 import spsp.study.RunRecord;
 
 /**
- * The SPSP as a jMetal problem, for one instance and one approach's planning inputs.
+ * The SPSP as a jMetal problem.
  *
- * <ul>
- *   <li>Variables: E x T dedications in [0, 1], gene i = dedication of employee i / T to task i %
- *       T; the evaluator rounds them to the eight levels.
- *   <li>Objectives, both minimised: the promise of cost and of duration, that is the plan's own
- *       values ({@link RunRecord#PROMISE_PLAN}) or their P90 over the scenarios ({@link
- *       RunRecord#PROMISE_P90}, linear quantile, Hyndman and Fan type 7).
- *   <li>One constraint: minus the sum of the two violations, unstaffed tasks and uncovered
- *       required skills. jMetal reads a negative constraint as violated and
- *       ranks infeasible solutions by the sum of their negative constraints.
- * </ul>
+ * <p>Variables: E x T dedications in [0, 1] (gene i = employee i / T, task i % T). Objectives: the
+ * promised cost and duration, both minimised: the plan's own values, or their P90 over the
+ * scenarios for the probabilistic approach. Constraint: minus the number of violations, since
+ * jMetal treats negative values as violated.
  *
- * <p>It counts its evaluations. One problem serves one optimisation: it is not thread-safe.
+ * <p>Not thread-safe: one problem per optimisation.
  */
 public final class SpspProblem extends AbstractDoubleProblem {
 

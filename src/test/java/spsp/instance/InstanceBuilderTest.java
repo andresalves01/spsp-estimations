@@ -97,7 +97,7 @@ class InstanceBuilderTest {
   }
 
   @Test
-  void eligibleSourceProjectsMatchAdr0009() throws IOException {
+  void eligibleSourceProjectsPerSize() throws IOException {
     assertEquals(
         List.of(25, 13, 8),
         List.of(

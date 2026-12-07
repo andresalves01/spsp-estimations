@@ -10,13 +10,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The sanity check's figures, as CSV data drawn by pgfplots (no plotting library): per instance,
- * the 50% attainment surface and the best front over all runs as {@code cost,duration} CSVs and a
- * tikzpicture that draws them as staircases, with the cost floor of continuous dedications as a
- * dotted line; and one document, {@code sanity-check.tex}, with one page per instance.
- *
- * <p>Where Chicano et al. (2011) have a figure for the instance, the axes span the paper's tick
- * range plus R's default 4% margin, widened only if the best front falls outside it.
+ * The sanity check's figures, drawn by pgfplots: per instance, the 50% attainment surface and the
+ * best front, with the cost floor of continuous dedications, and one document with a page per
+ * instance. Where Chicano et al. (2011) have a figure, the axes follow its ranges.
  */
 public final class SanityFigures {
 

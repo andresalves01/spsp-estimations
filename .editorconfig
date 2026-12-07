@@ -1,4 +1,3 @@
-# Encodes the style the sources follow, so editors stop reformatting against it.
 root = true
 
 [*]
@@ -27,5 +26,4 @@ indent_style = tab
 trim_trailing_whitespace = false
 
 [*.bat]
-# Matches .gitattributes, which keeps the Windows launcher on CRLF.
 end_of_line = crlf

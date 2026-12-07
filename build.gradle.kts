@@ -1,5 +1,4 @@
 plugins {
-    // One launcher, `spsp`, with every step of the study as a subcommand (`./gradlew installDist`).
     application
 }
 
@@ -8,18 +7,13 @@ repositories {
 }
 
 dependencies {
-    // A dependency is added only with a comment saying why; its version goes in
-    // gradle/libs.versions.toml.
-
-    // Records and study summaries are JSON files (spsp.study.Json).
+    // JSON records
     implementation(libs.jackson.databind)
-    // The distributions behind the statistical tests (spsp.analysis).
+    // statistical tests
     implementation(libs.commons.math)
-    // NSGA-II, SBX and polynomial mutation as Chicano et al. (2011) ran them (spsp.optimisation).
-    // jmetal-algorithm holds NSGA-II and brings jmetal-core's operators.
+    // NSGA-II
     implementation(libs.jmetal.algorithm) {
-        // Charts, Weka, fuzzy logic and the benchmark problems serve jMetal's examples, plots and
-        // other algorithms, not NSGA-II: left out to keep the launcher small.
+        // not needed for NSGA-II
         exclude(group = "org.knowm.xchart")
         exclude(group = "nz.ac.waikato.cms.weka")
         exclude(group = "com.fuzzylite")
@@ -49,6 +43,6 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.named<Test>("test") {
     useJUnitPlatform()
-    // The tests read data/ from the repo root, as the launcher does when run from there.
+    // the tests read data/ from the repo root
     workingDir = rootDir
 }

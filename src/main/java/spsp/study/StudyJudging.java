@@ -18,12 +18,10 @@ import spsp.study.StudySummary.Competitor;
 import spsp.study.StudySummary.Pair;
 
 /**
- * The main study's judging of one run, from its stored records alone: nothing
- * is optimised or evaluated again.
+ * Judges one run from its stored records; nothing is optimised again.
  *
- * <p>A competitor is one base guess at one calibration rung. The schedule does not depend on the
- * factor, so a competitor's promises are its base's stored plan values (factor 1) times
- * its factor ({@link #promises}).
+ * <p>A competitor is an estimator at one calibration rung. Since the schedule does not depend on
+ * the factor, its promises are the stored plan values times the factor ({@link #promises}).
  */
 public final class StudyJudging {
 
@@ -34,8 +32,8 @@ public final class StudyJudging {
           StudySummary.EXTRAS.get(1), ApproachNames.PROBABILISTIC);
 
   /**
-   * The factor applied to an extra's plan values: 1 for the uncalibrated regression. An extra not
-   * listed promises its own values (the probabilistic approach's P90).
+   * Factor applied to an extra's plan values: 1 for the uncalibrated regression. The probabilistic
+   * approach promises its own values.
    */
   private static final Map<String, Double> EXTRA_FACTORS =
       Map.of(StudySummary.EXTRAS.get(0), 1.0);
@@ -43,17 +41,8 @@ public final class StudyJudging {
   private StudyJudging() {}
 
   /**
-   * The study summary of one run from its records (approach to record, as {@link
-   * RecordsStore#readRun} returns them) and the factors (base to rung to factor, {@link
-   * Calibration#factors}; every base and rung in it is a competitor), written now.
-   *
-   * <p>A base with no record in the run is left out, under {@code skipped} with the cause. The
-   * competitors of a base that failed are listed with its status and reason, no values, and off the
-   * front.
-   *
-   * @throws IllegalArgumentException when the base records differ in schema, benchmark instance,
-   *     run, run seed, number of evaluations or the source project of their instance (among those
-   *     that built one)
+   * The study summary of one run, from its records and the calibration factors. An estimator with
+   * no record is listed under {@code skipped}; the competitors of a failed one have no values.
    */
   public static StudySummary summarise(
       final Map<String, RunRecord> records, final Map<String, Map<String, Double>> factors) {
@@ -157,26 +146,14 @@ public final class StudyJudging {
   }
 
   /**
-   * An extra of one run, judged like the competitors but kept out of the summary and
-   * its comparisons.
-   *
-   * @param approach the approach whose record holds its plans
-   * @param judged its values as a competitor's, with no base or rung; its factor is NaN when it
-   *     promises its own values. It is on the front when no competitor of the run dominates it (it
-   *     does not change theirs).
-   * @param promiseAgainstCeiling its median promised duration over the oracle's shortest, NaN
-   *     without an ok oracle
+   * An extra (the uncalibrated regression or the probabilistic approach), judged like a competitor
+   * but kept out of the summary.
    */
   public record Extra(String approach, Competitor judged, double promiseAgainstCeiling) {}
 
   /**
-   * Each extra ({@link StudySummary#EXTRAS}) whose approach is stored in the run, judged against
-   * the run's shortest realised values in its study summary, with its gaps against the matched
-   * constant: the regression's plans at factor 1, and the probabilistic approach with
-   * its own P90 promises. An extra whose record failed is reported with its status, unjudged.
-   *
-   * @param records the run's records, as given to {@link #summarise}
-   * @param summary the run's study summary, from those records
+   * Judges each extra stored in the run against the run's shortest realised values, with its gaps
+   * against the matched constant. An extra whose record failed is reported unjudged.
    */
   public static Map<String, Extra> extras(
       final Map<String, RunRecord> records, final StudySummary summary) {
@@ -217,13 +194,10 @@ public final class StudyJudging {
   }
 
   /**
-   * The run against the oracle, its ceiling, from the oracle's record (null when the
-   * run has none), each ok base's record and each judged competitor's promises (name to P x 2).
-   * Regret per base: its lowest realised cost and shortest realised duration over the oracle's,
-   * and 1 - its realised-front hypervolume over the oracle front's, normalised over the bases'
-   * realised fronts and the oracle's, all unclipped (NSGA-II is a heuristic, so a base
-   * can beat the oracle). Per competitor, its promise against the ceiling. Without an ok oracle
-   * with a front both are skipped, with the cause.
+   * The run against the oracle. Regret per estimator: its lowest realised cost and shortest
+   * realised duration over the oracle's, and 1 - its hypervolume over the oracle's. Not clipped,
+   * since NSGA-II is a heuristic and can beat the oracle. Skipped, with the cause, without an ok
+   * oracle front.
    */
   private static StudySummary.Oracle againstOracle(
       final RunRecord oracle,
@@ -276,10 +250,7 @@ public final class StudyJudging {
         againstCeiling);
   }
 
-  /**
-   * A competitor's or an extra's promise against the ceiling, from its P x 2 promised
-   * (cost, duration): its median promised duration over the oracle's shortest realised duration.
-   */
+  /** Median promised duration over the oracle's shortest realised duration. */
   static double promiseAgainstCeiling(
       final double[][] promised, final double oracleShortestDuration) {
     return TccData.median(column(promised, 1)) / oracleShortestDuration;
@@ -295,10 +266,7 @@ public final class StudyJudging {
     return best;
   }
 
-  /**
-   * P x 2 promised (cost, duration) of a competitor: its base's stored plan values (factor 1)
-   * times its factor. The record must promise its plan's own values.
-   */
+  /** A competitor's promises (P x 2): its estimator's stored plan values times the factor. */
   public static double[][] promises(final RunRecord record, final double factor) {
     if (!RunRecord.PROMISE_PLAN.equals(record.planning().promise())) {
       throw new IllegalArgumentException(
@@ -331,9 +299,8 @@ public final class StudyJudging {
   }
 
   /**
-   * The judged competitors (those with a met share) that no other one matches or beats on met
-   * (higher is better), promised duration and promised cost (lower is better) while being strictly
-   * better on one, in the order given. Equal competitors are both on the front.
+   * The judged competitors that no other one matches or beats on met share (higher is better),
+   * promised duration and promised cost (lower is better). Ties are all kept.
    */
   static List<String> threeFactorFront(final Map<String, Competitor> competitors) {
     final Map<String, double[]> points = new LinkedHashMap<>();
@@ -369,25 +336,16 @@ public final class StudyJudging {
   }
 
   /**
-   * The constant scaled to a competitor's promise size.
-   *
-   * @param factor the constant's factor: the competitor's median promised duration over the
-   *     constant's at factor 1
-   * @param met the scaled constant's met share
-   * @param promisedCost its median promised cost over the run's shortest realised cost
-   * @param promisedDuration its median promised duration over the run's shortest realised
-   *     duration, the competitor's own
+   * The constant with its factor scaled so that its median promised duration equals a competitor's,
+   * with its met share and promise sizes at that factor.
    */
   public record MatchedConstant(
       double factor, double met, double promisedCost, double promisedDuration) {}
 
   /**
-   * The constant scaled to a competitor's promise size, from the constant's realised
-   * front and its stored promises at factor 1 (P x 2 each), the competitor's promises (Q x 2) and
-   * the run's shortest realised (cost, duration). The schedule does not depend on the factor, so
-   * scaling the constant's promises by the competitor's median promised duration over
-   * the constant's gives the constant promising exactly the same median duration: its met share
-   * and promise sizes at that factor, with no interpolation and no range limit.
+   * Since the schedule does not depend on the factor, scaling the constant's promises by the ratio
+   * of the median promised durations gives the constant promising exactly the competitor's
+   * duration, with no interpolation.
    */
   public static MatchedConstant matchedConstant(
       final double[][] constantRealised,
@@ -406,13 +364,9 @@ public final class StudyJudging {
   }
 
   /**
-   * A judged front's gaps against the matched constant.
-   *
-   * @param matchedFactor the constant's factor that matches it
-   * @param gap its met share minus the matched constant's (above 0: it meets more often with a
-   *     promise of the same duration)
-   * @param costGap its promised cost minus the matched constant's, both over the run's shortest
-   *     realised cost (below 0: it promises less cost for the same duration)
+   * A front's gaps against the matched constant: {@code gap} is its met share minus the constant's
+   * (above 0 is better) and {@code costGap} its promised cost minus the constant's, over the run's
+   * shortest realised cost (below 0 is better).
    */
   record Gaps(double matchedFactor, double gap, double costGap) {
 
@@ -476,8 +430,8 @@ public final class StudyJudging {
   }
 
   /**
-   * One front's three factors, from its plans' realised and promised (cost, duration), P x 2 each,
-   * and the run's shortest realised (cost, duration).
+   * One front's judged values, from its plans' realised and promised (cost, duration) and the run's
+   * shortest realised values.
    */
   public static Judged judgePromises(
       final double[][] realised, final double[][] promised, final double[] shortest) {
@@ -497,10 +451,7 @@ public final class StudyJudging {
         TccData.median(ratio));
   }
 
-  /**
-   * Whether a realised value is at most its promise, equality included also when the two differ
-   * only by rounding error (relative tolerance 1e-12, no absolute tolerance).
-   */
+  /** Realised at most promised, with a relative tolerance of 1e-12 for rounding. */
   public static boolean atMost(final double realised, final double promised) {
     return realised <= promised || Math.abs(realised - promised) <= 1e-12 * Math.abs(promised);
   }
