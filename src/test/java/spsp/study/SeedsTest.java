@@ -8,11 +8,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 
-/** Expected values computed by the earlier Python version of this code. */
 class SeedsTest {
 
   @Test
-  void derivesTheSameSeedAsPythonFromAnyParts() {
+  void derivesTheSeedOfAnyParts() {
     assertEquals(310482890L, Seeds.derive("a"));
     assertEquals(1120186595L, Seeds.derive());
   }
@@ -30,13 +29,13 @@ class SeedsTest {
     assertEquals(3617424878L, Seeds.approachSeed(2743742835L, "regression"));
     assertEquals(4025385576L, Seeds.approachSeed(3967360306L, "oracle"));
     assertEquals(1928101809L, Seeds.approachSeed(2271776807L, "oracle"));
-    // the seed stored in a record of the earlier Python implementation (inst30-15-10-5, run 16)
+    // a seed from an older record, whose approach had another name (inst30-15-10-5, run 16)
     assertEquals(2414677417L, Seeds.approachSeed(3967360306L, "guided-guess"));
   }
 
-  /** Every seed of the reference export, written by the Python derive_seed. */
+  /** Every seed of the reference file. */
   @Test
-  void derivesEverySeedOfThePythonReferenceExport() throws IOException {
+  void derivesEverySeedOfTheReferenceFile() throws IOException {
     final JsonNode cases;
     try (InputStream in = SeedsTest.class.getResourceAsStream("/reference/seeds.json")) {
       cases = new ObjectMapper().readTree(in);

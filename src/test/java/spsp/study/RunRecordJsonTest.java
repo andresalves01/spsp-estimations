@@ -16,16 +16,16 @@ import org.junit.jupiter.api.Test;
 class RunRecordJsonTest {
 
   private static String resource(final String name) throws IOException {
-    try (InputStream in = RunRecordJsonTest.class.getResourceAsStream("/python-records/" + name)) {
+    try (InputStream in = RunRecordJsonTest.class.getResourceAsStream("/records/" + name)) {
       return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
     }
   }
 
-  /** A record written by the Python version (front cut to two plans). */
+  /** A stored record of schema 1 (front cut to two plans). */
   @Test
-  void readsAPythonRecordAndWritesTheSameJson() throws IOException {
-    final String python = resource("oracle.json");
-    final RunRecord record = Json.readRecord(python);
+  void readsAStoredRecordAndWritesTheSameJson() throws IOException {
+    final String stored = resource("oracle.json");
+    final RunRecord record = Json.readRecord(stored);
     assertEquals("inst10-5-10-5", record.benchmark());
     assertEquals(3, record.run());
     assertEquals("oracle", record.approach());
@@ -44,7 +44,7 @@ class RunRecordJsonTest {
     assertFalse(record.endedInException());
 
     final ObjectMapper plain = new ObjectMapper();
-    final JsonNode expected = plain.readTree(python);
+    final JsonNode expected = plain.readTree(stored);
     final JsonNode written = plain.readTree(Json.write(record));
     assertEquals(expected, written);
   }

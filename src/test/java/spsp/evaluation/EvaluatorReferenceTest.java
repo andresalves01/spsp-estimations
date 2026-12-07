@@ -13,16 +13,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 import spsp.instance.Instance;
 
 /**
- * Every instance and plan of the reference export ({@code src/test/resources/reference/},
- * written by the Python evaluator) gives the exported cost, duration and violations within 1e-7
- * relative tolerance, under the estimates, the observed durations and the scenarios. The instances
- * are read as inputs, not rebuilt.
+ * Every instance and plan of the reference files ({@code src/test/resources/reference/}) gives
+ * the expected cost, duration and violations within 1e-7 relative tolerance, under the estimates,
+ * the observed durations and the scenarios. The instances are read as inputs, not rebuilt.
  */
 class EvaluatorReferenceTest {
 
-  // 1e-7: the Python evaluator computed Minku's factor in float32 (half an ulp is 6e-8 relative),
-  // so its exported values differ from the exact factor by up to about 2e-8 relative on
-  // overloaded plans
+  // 1e-7: the reference values used Minku's factor in float32 (half an ulp is 6e-8 relative), so
+  // they differ from the exact factor by up to about 2e-8 relative on overloaded plans
   private static final double REL = 1e-7;
 
   private static final List<String> CASES = List.of("estimates", "observed", "scenarios");
@@ -35,7 +33,7 @@ class EvaluatorReferenceTest {
         "large-inst30-15-10-7-run2",
         "overwork-inst30-5-10-5-run3"
       })
-  void everyPlanGivesThePythonCostDurationAndViolations(String name) throws IOException {
+  void everyPlanGivesTheReferenceCostDurationAndViolations(String name) throws IOException {
     final JsonNode instance = instance(name);
     final Evaluator evaluator = evaluator(instance);
     final double[][][] dedications = plans(instance);

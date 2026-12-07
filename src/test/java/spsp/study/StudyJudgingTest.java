@@ -469,7 +469,7 @@ class StudyJudgingTest {
         planRecord("constant", new double[][] {{100, 10}}, new double[][] {{50, 5}});
     final RunRecord regression =
         planRecord("regression", new double[][] {{100, 10}}, new double[][] {{50, 5}});
-    final RunRecord python = withSchemaAndProject(regression, 1, "P");
+    final RunRecord oldRecord = withSchemaAndProject(regression, 1, "P");
     final RunRecord otherProject = withSchemaAndProject(regression, RunRecord.SCHEMA, "Q");
     final Map<String, Map<String, Double>> factors =
         factors("constant", "mean", 1.0, "regression", "mean", 1.0);
@@ -477,7 +477,7 @@ class StudyJudgingTest {
     final IllegalArgumentException schema =
         assertThrows(
             IllegalArgumentException.class,
-            () -> StudyJudging.summarise(run(constant, python), factors));
+            () -> StudyJudging.summarise(run(constant, oldRecord), factors));
     final IllegalArgumentException project =
         assertThrows(
             IllegalArgumentException.class,

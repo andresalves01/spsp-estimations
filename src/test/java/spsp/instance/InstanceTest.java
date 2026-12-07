@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import spsp.data.Benchmark;
 import spsp.data.Benchmarks;
 
-/** The instance's own structure, against the reference instances (Python's values). */
+/** The instance's own structure, against the reference instances. */
 class InstanceTest {
 
   @ParameterizedTest
@@ -26,7 +26,7 @@ class InstanceTest {
         "large-inst30-15-10-7-run2",
         "overwork-inst30-5-10-5-run3"
       })
-  void ordersTheTasksAsThePythonInstanceDid(final String name) throws IOException {
+  void ordersTheTasksAsTheReferenceInstance(final String name) throws IOException {
     final JsonNode reference;
     try (InputStream in =
         InstanceTest.class.getResourceAsStream("/reference/instances/" + name + ".json")) {

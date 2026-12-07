@@ -27,7 +27,7 @@ public final class RecordsStore {
   /** The per-run summary of the main study; not a record. */
   public static final String STUDY_SUMMARY = "study-summary.json";
 
-  /** Written by an earlier version; ignored. */
+  /** An older summary file name; not a record either. */
   public static final String RUN_SUMMARY = "run-summary.json";
 
   private static final Set<String> NOT_RECORDS = Set.of(STUDY_SUMMARY, RUN_SUMMARY);

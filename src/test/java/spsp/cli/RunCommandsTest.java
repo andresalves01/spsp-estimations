@@ -149,12 +149,12 @@ class RunCommandsTest {
   }
 
   @Test
-  void runGridRefusesAResultsFolderHoldingPythonRecords(@TempDir final Path results)
+  void runGridRefusesAResultsFolderHoldingOldSchemaRecords(@TempDir final Path results)
       throws Exception {
-    final Path python = new RecordsStore(results).runDir(SMALL, 3).resolve("oracle.json");
-    Files.createDirectories(python.getParent());
-    try (var in = RunCommandsTest.class.getResourceAsStream("/python-records/oracle.json")) {
-      Files.write(python, in.readAllBytes());
+    final Path oldRecord = new RecordsStore(results).runDir(SMALL, 3).resolve("oracle.json");
+    Files.createDirectories(oldRecord.getParent());
+    try (var in = RunCommandsTest.class.getResourceAsStream("/records/oracle.json")) {
+      Files.write(oldRecord, in.readAllBytes());
     }
 
     final Outcome mixed =
@@ -163,7 +163,7 @@ class RunCommandsTest {
             "--evals", "300", "--results", results.toString());
 
     assertEquals(App.EXIT_FAILED, mixed.exitCode());
-    assertTrue(mixed.err().contains(python + ": schema 1"), mixed.err());
+    assertTrue(mixed.err().contains(oldRecord + ": schema 1"), mixed.err());
     assertFalse(Files.exists(new RecordsStore(results).recordPath(SMALL, 3, "regression")));
   }
 

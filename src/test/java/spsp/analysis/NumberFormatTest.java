@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
-/** Numbers as the Python tables printed them; expected values printed by Python 3. */
+/** How numbers are written in the CSV and LaTeX tables. */
 class NumberFormatTest {
 
   @Test
-  void csvNumbersAreWrittenAsPythonsRepr() {
+  void csvNumbersAreTheShortestTextThatReadsBack() {
     assertEquals("1e-05", TableCsv.number(1e-05));
     assertEquals("0.0001", TableCsv.number(0.0001));
     assertEquals("1.5e+16", TableCsv.number(1.5e16));
@@ -45,7 +45,7 @@ class NumberFormatTest {
   }
 
   @Test
-  void latexNumbersRoundTheExactValueHalfToEvenAsPythonsFormat() {
+  void latexNumbersRoundTheExactValueHalfToEven() {
     assertEquals("0.12", Latex.number(0.125, 2));
     assertEquals("1.00", Latex.number(1.005, 2));
     assertEquals("-0.00", Latex.number(-0.001, 2));

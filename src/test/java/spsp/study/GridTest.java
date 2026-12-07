@@ -213,12 +213,12 @@ class GridTest {
   @Test
   void aGridRefusesAResultsFolderHoldingRecordsOfAnotherSchema(@TempDir final Path results)
       throws IOException {
-    // a Python (schema 1) record in a run folder the grid would write to: its instance and
+    // a schema-1 record in a run folder the grid would write to: its instance and
     // approach names are not this version's, so the two must not be judged together
-    final Path python = new RecordsStore(results).runDir(SMALL, 3).resolve("oracle.json");
-    Files.createDirectories(python.getParent());
-    try (var in = GridTest.class.getResourceAsStream("/python-records/oracle.json")) {
-      Files.write(python, in.readAllBytes());
+    final Path oldRecord = new RecordsStore(results).runDir(SMALL, 3).resolve("oracle.json");
+    Files.createDirectories(oldRecord.getParent());
+    try (var in = GridTest.class.getResourceAsStream("/records/oracle.json")) {
+      Files.write(oldRecord, in.readAllBytes());
     }
     final Map<Path, String> stored = snapshot(results);
 
@@ -229,7 +229,7 @@ class GridTest {
                 new Grid(List.of(SMALL), List.of(3), List.of(REGRESSION), 300, results, 1)
                     .run(QUIET));
 
-    assertTrue(refused.getMessage().contains(python.toString()), refused.getMessage());
+    assertTrue(refused.getMessage().contains(oldRecord.toString()), refused.getMessage());
     assertTrue(refused.getMessage().contains("schema 1"), refused.getMessage());
     assertEquals(stored, snapshot(results));
   }

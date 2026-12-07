@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The article's assets from small hand-made CSVs. The expected LaTeX is worked out by hand,
- * rounding the exact binary value half to even as Python's format does.
+ * rounding the exact binary value half to even.
  */
 class ArticleAssetsTest {
 
@@ -113,7 +113,7 @@ class ArticleAssetsTest {
             "met", "0.5308317866239426", "promised_duration_median", "1.3124931709368222",
             "realised_over_promised_duration", "0.9637863887329994",
             "promise_against_ceiling_median", "1.3876468644080586")
-        // 0.125 and 2.675 sit on (or, in binary, just below) a half: Python prints 0.12, 2.67.
+        // 0.125 and 2.675 sit on (or, in binary, just below) a half: they round to 0.12, 2.67.
         .row(
             "competitor", "analogy-p75", "extra", "False", "factor", "2.0", "met", "0.125",
             "promised_duration_median", "2.675", "realised_over_promised_duration", "0.5",
@@ -397,14 +397,14 @@ class ArticleAssetsTest {
   }
 
   @Test
-  void writesThePythonsTablesFromTheStudysCsvs() throws IOException, URISyntaxException {
+  void writesTheExpectedTablesFromTheStudysCsvs() throws IOException, URISyntaxException {
     final Path resources =
         Path.of(ArticleAssetsTest.class.getResource("/article-assets/README.md").toURI())
             .getParent();
     ArticleAssets.write(resources.resolve("study"), out);
     for (final String table : List.of("concorrentes", "gap", "preco", "oraculo")) {
       assertEquals(
-          Files.readString(resources.resolve("python/" + table + ".tex"), StandardCharsets.UTF_8),
+          Files.readString(resources.resolve("expected/" + table + ".tex"), StandardCharsets.UTF_8),
           Files.readString(out.resolve(table + ".tex"), StandardCharsets.UTF_8),
           table);
     }

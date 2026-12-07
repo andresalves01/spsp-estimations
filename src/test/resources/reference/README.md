@@ -1,7 +1,7 @@
 # Reference values
 
-Written once by an earlier Python version of this code (numpy, scipy and pymoo), from fixed seeds.
-The Java tests read them as inputs and expected values.
+Inputs and expected values for the Java tests, computed with numpy, scipy and pymoo from fixed
+seeds.
 
 - `instances/`: four built instances, each with a few plans and the cost, duration and violations
   computed for them.

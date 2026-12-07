@@ -22,12 +22,12 @@ class RecordsStoreTest {
   @TempDir Path results;
 
   private static String resource(final String name) throws IOException {
-    try (InputStream in = RecordsStoreTest.class.getResourceAsStream("/python-records/" + name)) {
+    try (InputStream in = RecordsStoreTest.class.getResourceAsStream("/records/" + name)) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
 
-  /** The Python oracle record, moved to another (benchmark, run, approach). */
+  /** The stored oracle record, moved to another (benchmark, run, approach). */
   private static RunRecord record(final String benchmark, final int run, final String approach)
       throws IOException {
     final RunRecord r = Json.readRecord(resource("oracle.json"));

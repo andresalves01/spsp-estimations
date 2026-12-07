@@ -24,7 +24,7 @@ class StudySummaryJsonTest {
 
   private static String resource(final String name) throws IOException {
     try (InputStream in =
-        StudySummaryJsonTest.class.getResourceAsStream("/python-records/" + name)) {
+        StudySummaryJsonTest.class.getResourceAsStream("/records/" + name)) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
@@ -47,11 +47,11 @@ class StudySummaryJsonTest {
     assertEquals(List.of("regression-uncalibrated", "probabilistic"), StudySummary.EXTRAS);
   }
 
-  /** A study summary written by the Python study (schema 5, the old base names). */
+  /** A stored study summary of schema 5, with the old base names. */
   @Test
-  void readsAPythonStudySummaryAndWritesTheSameJson() throws IOException {
-    final String python = resource("study-summary.json");
-    final StudySummary summary = Json.readStudySummary(python);
+  void readsAStoredStudySummaryAndWritesTheSameJson() throws IOException {
+    final String stored = resource("study-summary.json");
+    final StudySummary summary = Json.readStudySummary(stored);
     assertEquals(5, summary.schema());
     assertEquals(3451572994L, summary.seedRun());
     assertEquals(2.7435095157112825, summary.factors().get("tcc").get("p90"));
@@ -64,7 +64,7 @@ class StudySummaryJsonTest {
     assertNull(summary.oracle().skipped());
 
     final ObjectMapper plain = new ObjectMapper();
-    assertEquals(plain.readTree(python), plain.readTree(Json.write(summary)));
+    assertEquals(plain.readTree(stored), plain.readTree(Json.write(summary)));
   }
 
   private static Competitor competitor(final String base, final double met) {
