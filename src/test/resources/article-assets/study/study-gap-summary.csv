@@ -1,0 +1,9 @@
+competitor,label,benchmarks,with_gap,better,same,worse,too few runs
+analogy-mean,Analogy · mean,18,540,0,13,3,2
+analogy-p75,Analogy · P75,18,540,0,2,0,16
+analogy-p80,Analogy · P80,18,540,0,2,0,16
+analogy-p90,Analogy · P90,18,540,0,0,0,18
+regression-mean,Regression · mean,18,540,0,13,0,5
+regression-p75,Regression · P75,18,540,0,12,0,6
+regression-p80,Regression · P80,18,540,0,7,0,11
+regression-p90,Regression · P90,18,540,0,1,0,17

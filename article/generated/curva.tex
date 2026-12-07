@@ -1,0 +1,64 @@
+% The article's figure, written by `spsp article-assets` with the two CSVs it reads.
+% Needs \usepackage{pgfplots}; \curvadir is the folder of the CSVs, from the article's.
+\providecommand{\curvadir}{generated}
+\definecolor{curvalinha}{HTML}{6F6E69}
+\definecolor{curvagrade}{HTML}{E4E3DF}
+\definecolor{curvacontorno}{HTML}{1F1F1C}
+\definecolor{curvasemcalibrar}{HTML}{BDBCB6}
+\definecolor{curvamean}{HTML}{86B6EF}
+\definecolor{curvap75}{HTML}{3987E5}
+\definecolor{curvap80}{HTML}{1C5CAB}
+\definecolor{curvap90}{HTML}{0D366B}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=0.53\textwidth,
+  xlabel={Duração prometida (mediana, $\times$ menor duração realizada)},
+  ylabel={Fração de promessas cumpridas},
+  ymin=-0.02, ymax=1.03, enlarge x limits=0.05,
+  axis lines*=left,
+  grid=major, grid style={draw=curvagrade, line width=0.6pt},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  /pgf/number format/use comma,
+  legend pos=south east, transpose legend, legend columns=5, legend cell align=left,
+  legend style={draw=none, fill=none, font=\scriptsize},
+  table/col sep=comma,
+]
+\addplot[forget plot, no marks, color=curvalinha, line width=1pt]
+  table[x=promised_duration_median, y=met]{\curvadir/curva-constante.csv};
+\addplot[forget plot, scatter, only marks, line width=0.6pt,
+  scatter src=explicit symbolic, scatter/classes={
+    constant-mean={mark=*, mark size=3pt, draw=curvacontorno, fill=curvamean},
+    constant-p75={mark=*, mark size=3pt, draw=curvacontorno, fill=curvap75},
+    constant-p80={mark=*, mark size=3pt, draw=curvacontorno, fill=curvap80},
+    constant-p90={mark=*, mark size=3pt, draw=curvacontorno, fill=curvap90},
+    analogy-mean={mark=square*, mark size=3pt, draw=curvacontorno, fill=curvamean},
+    analogy-p75={mark=square*, mark size=3pt, draw=curvacontorno, fill=curvap75},
+    analogy-p80={mark=square*, mark size=3pt, draw=curvacontorno, fill=curvap80},
+    analogy-p90={mark=square*, mark size=3pt, draw=curvacontorno, fill=curvap90},
+    regression-mean={mark=triangle*, mark size=3pt, draw=curvacontorno, fill=curvamean},
+    regression-p75={mark=triangle*, mark size=3pt, draw=curvacontorno, fill=curvap75},
+    regression-p80={mark=triangle*, mark size=3pt, draw=curvacontorno, fill=curvap80},
+    regression-p90={mark=triangle*, mark size=3pt, draw=curvacontorno, fill=curvap90},
+    regression-uncalibrated={mark=triangle*, mark size=3pt, draw=white, fill=curvasemcalibrar}
+  }]
+  table[x=promised_duration_median, y=met, meta=competitor]{\curvadir/curva-pontos.csv};
+\addlegendimage{color=curvalinha, line width=1pt}
+\addlegendentry{Constante, qualquer fator}
+\addlegendimage{only marks, mark=*, color=curvalinha}
+\addlegendentry{Constante}
+\addlegendimage{only marks, mark=square*, color=curvalinha}
+\addlegendentry{Analogia}
+\addlegendimage{only marks, mark=triangle*, color=curvalinha}
+\addlegendentry{Regressão}
+\addlegendimage{only marks, mark=square*, color=curvamean}
+\addlegendentry{Média}
+\addlegendimage{only marks, mark=square*, color=curvap75}
+\addlegendentry{P75}
+\addlegendimage{only marks, mark=square*, color=curvap80}
+\addlegendentry{P80}
+\addlegendimage{only marks, mark=square*, color=curvap90}
+\addlegendentry{P90}
+\addlegendimage{only marks, mark=triangle*, color=curvasemcalibrar}
+\addlegendentry{Regressão sem calibrar}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,4 @@
+benchmark,run,source_project,factor,series,cost,duration
+inst20-10-10-5,3,jena,1.2516499282639886,promised,1324799.1,17.2151
+inst20-10-10-5,3,jena,1.2516499282639886,realised,1205286.4,17.9876
+inst20-10-10-5,3,jena,1.2516499282639886,oracle,1188159.2,23.4277

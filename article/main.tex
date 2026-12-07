@@ -1,0 +1,368 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepackage{placeins}
+\pgfplotsset{compat=1.18}
+
+\sloppy
+
+\title{Quanto prometer? O preço da confiabilidade no escalonamento de projetos de software com durações reais}
+
+\author{André Santos Alves\inst{1}}
+
+\address{Departamento de Ciência da Computação\\
+  Pontifícia Universidade Católica de Minas Gerais (PUC Minas)\\
+  Belo Horizonte -- MG -- Brasil
+  \email{andresalves2001@gmail.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Software project scheduling studies model effort uncertainty with synthetic noise and rarely check whether a
+  plan's promise holds. We bind the tasks of 18 benchmark instances to real Apache issues, plan with NSGA-II from
+  three estimators (a constant, analogy and regression), calibrated on their past errors, and judge every plan on
+  the observed durations. In 540 runs, a promise met 50\% of the time is about 1.25 times the fastest realised
+  duration, and one met 90\% about 2.1 times. A better estimator did not beat the calibrated constant at equal
+  promised duration. Against an oracle that knows the real durations, schedules lose about 8\% in duration and
+  under 2\% in cost: uncertainty costs buffer in the promise, not a worse schedule.
+\end{abstract}
+
+\begin{resumo}
+  Estudos de escalonamento de projetos de software modelam a incerteza com ruído sintético e raramente verificam
+  se a promessa de um plano se cumpre. Vinculamos as tarefas de 18 instâncias a \textit{issues} reais da Apache,
+  planejamos com NSGA-II a partir de três estimadores (constante, analogia e regressão), calibrados nos erros
+  passados, e julgamos os planos nas durações reais. Em 540 execuções, cumprir 50\% das promessas exige
+  prometer cerca de 1,25 vez a duração realizada mais curta, e cumprir 90\%, 2,1 vezes. Estimar melhor não superou
+  a constante calibrada para o mesmo prazo. Contra um oráculo que conhece as durações reais, o cronograma perde cerca de 8\%
+  em prazo e menos de 2\% em custo: a incerteza custa folga na promessa, não cronograma.
+\end{resumo}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Introdução}
+
+Todo projeto de software termina com uma data prometida: ao cliente, à diretoria ou a outra equipe que depende da
+entrega. Para chegar a essa data, o gestor estima quanto cada tarefa vai levar, decide quem trabalha em quê e com
+qual dedicação, e soma uma folga para absorver atrasos. O problema de escalonamento de projetos de software
+(\textit{Software Project Scheduling Problem}, SPSP) formaliza a segunda parte: dado o esforço de cada tarefa, as
+habilidades exigidas e uma equipe com salários e habilidades, encontrar as dedicações que minimizam ao mesmo tempo a
+duração e o custo do projeto \cite{alba2007,chicano2011}. Por ter objetivos conflitantes, ele costuma ser resolvido
+com algoritmos evolutivos multiobjetivo como o NSGA-II \cite{deb2002}.
+
+O esforço de cada tarefa, porém, não é conhecido antes do trabalho. A literatura de SPSP trata essa incerteza de
+duas formas: ignora-a, otimizando com esforços fixos \cite{alba2007,chicano2011}, ou a representa com ruído
+sintético em torno da estimativa, por exemplo uma Normal \cite{shen2016}. Trabalhos recentes otimizam sob durações
+incertas com cenários e simulação \cite{li2024,liu2025,lamas2024}, mas não julgam os planos contra durações reais de
+tarefas de software. Assim, duas perguntas práticas ficam sem resposta: \textbf{com que frequência a promessa de um
+plano se cumpre na realidade}, e \textbf{se estimar melhor cada tarefa melhora essa promessa}.
+
+Este trabalho modela e resolve o SPSP biobjetivo com o NSGA-II e responde a essas perguntas com dados reais. Cada
+tarefa das instâncias de referência de \cite{chicano2011} recebe uma \textit{issue} real de um projeto Java da
+Apache. Uma \textit{issue} é o registro de uma tarefa no rastreador do projeto, como um defeito a corrigir ou uma
+melhoria; as nossas vêm da base SmartSHARK \cite{trautsch2018}, já usada em um trabalho anterior sobre
+estimativa de duração de issues \cite{tcc}. Cada issue traz o que se
+sabia antes do trabalho (as estimativas) e quanto ela realmente levou. Planejamos com três estimadores da duração de cada tarefa, de
+complexidade crescente (uma constante, a analogia e um modelo de regressão), cada um multiplicado por um
+\textbf{fator de calibração} aprendido nos erros passados, e julgamos cada plano re-executando-o com as durações
+observadas. O objetivo é medir quanto um plano precisa prometer para ser cumprido e se estimar melhor cada
+tarefa reduz essa promessa. As perguntas de pesquisa são:
+
+\begin{itemize}
+  \item \textbf{QP1.} Quanto é preciso prometer para cumprir o prazo com uma dada frequência?
+  \item \textbf{QP2.} Um estimador mais informado (analogia ou regressão) cumpre mais vezes que uma constante calibrada
+    que promete o mesmo prazo?
+  \item \textbf{QP3.} Quanto o cronograma perde por não conhecer as durações reais?
+\end{itemize}
+
+As contribuições são: (i) uma curva empírica do \textbf{preço da confiabilidade} no SPSP, medida com durações
+reais; (ii) a evidência de que, nas instâncias avaliadas, a calibração, e não a precisão do estimador, decidiu se a
+promessa se cumpre; e (iii) a medida, contra um oráculo, de que o custo da incerteza está na folga da promessa, e
+não no cronograma. O código em Java, os dados de entrada e as tabelas do artigo estão em
+\url{https://github.com/andresalves01/spsp-estimations}.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Revisão da literatura}
+
+\subsection{Escalonamento de projetos de software}
+
+No modelo de \cite{alba2007}, um projeto tem $T$ tarefas, cada uma com esforço $e_j$ (em pessoa-tempo) e um conjunto
+de habilidades exigidas, ligadas por um grafo de precedência, e $E$ empregados, cada um com salário $s_i$ e um
+conjunto de habilidades. A solução é uma matriz de dedicações $x_{ij} \in [0,1]$, a fração da jornada do empregado
+$i$ na tarefa $j$. \cite{chicano2011} trataram o problema como biobjetivo (duração e custo) e compararam
+metaheurísticas multiobjetivo, entre elas o NSGA-II, em 36 instâncias geradas, das quais usamos 18. Como a restrição de
+sobrecarga (nenhum empregado acima de 100\% de dedicação) torna muitas instâncias inviáveis,
+\cite{minku2014} propuseram normalizar as dedicações de quem está sobrecarregado, o que \cite{shen2016} também
+adotam e que adotamos.
+
+\subsection{Otimização multiobjetivo e NSGA-II}
+
+Com objetivos conflitantes, não existe um único plano ótimo. Um plano \textbf{domina} outro quando não é pior em
+nenhum objetivo e é melhor em pelo menos um; os planos que nenhum outro domina formam a \textbf{fronteira de Pareto},
+e cada um deles é uma troca diferente entre prazo e custo. O NSGA-II \cite{deb2002} é um algoritmo genético que
+aproxima essa fronteira em uma única execução. A cada geração, ele une pais e filhos, ordena a união em frentes
+sucessivas de não dominância e mantém as melhores frentes, o que o torna elitista; na última frente admitida,
+prefere as soluções mais isoladas, pela distância de aglomeração, para preservar a diversidade. Para genes reais, os
+operadores usuais são o cruzamento SBX, que gera filhos próximos dos pais, e a mutação polinomial, uma perturbação
+pequena de cada gene. As restrições entram pela dominância com restrições: uma solução viável vence uma inviável, e
+entre duas inviáveis vence a de menor violação total.
+
+\subsection{Escalonamento sob incerteza}
+
+\cite{shen2016} tratam eventos dinâmicos no SPSP com reescalonamento, modelando a variação do esforço com ruído
+Normal. Entre os trabalhos em periódicos a partir de 2023, \cite{li2024} formulam o SPSP com durações incertas como
+um programa estocástico com restrição probabilística baseado em cenários, resolvido por uma metaheurística híbrida e
+avaliado por simulação. \cite{liu2025} escalonam uma força de trabalho multi-habilidade com durações estocásticas
+usando NSGA-II com simulação de Monte Carlo, em dados de um projeto real de P\&D. \cite{lamas2024} propõem janelas de
+tempo-alvo em um esquema proativo-reativo com 300 cenários e verificam a viabilidade fora da amostra. Pelos seus
+resumos, nenhum desses trabalhos deriva a incerteza dos erros de um estimador real de tarefas de software nem julga
+os planos com durações observadas de tarefas de software. O mais próximo dessa ideia está em outra área:
+\cite{lex2025} comparam agendas cirúrgicas construídas com durações previstas por aprendizado de máquina e com
+durações médias, julgando-as em dias reais simulados. É o esquema ``prever, depois otimizar'', cuja perda em relação
+à decisão com informação perfeita é chamada de arrependimento (\textit{regret}) \cite{elmachtoub2022}.
+
+\subsection{Estimativa de duração e calibração}
+
+A estimativa por analogia usa a duração de tarefas passadas parecidas \cite{shepperd1997}. Modelos mais elaborados,
+inclusive de aprendizado profundo, raramente superam uma mediana constante em acurácia \cite{tawosi2023}. A
+acurácia costuma ser medida pelo erro absoluto médio (MAE), que ignora o sinal do erro; para planejamento, porém, o
+viés importa, porque os erros de sinal igual se somam no projeto. \cite{jorgensen2023} mostra que a medida do viés
+precisa corresponder ao tipo de estimativa (média, mediana ou moda). Uma forma direta de corrigir viés e
+dispersão é calibrar: \cite{jorgensen2003} constroem intervalos de previsão a partir dos percentis dos erros passados
+e obtêm acerto de 82--85\% para intervalos nominais de 90\%, contra 68\% de intervalos dados por especialistas. Para
+previsões probabilísticas, \cite{gneiting2007} formalizam o princípio de maximizar a nitidez sujeita à calibração:
+entre previsões igualmente bem calibradas, a mais estreita é a melhor. Esse princípio orienta a nossa comparação.
+
+\subsection{Folga de prazo}
+
+A folga (\textit{buffer}) é o tempo somado ao prazo do plano para absorver atrasos. Na corrente crítica
+\cite{goldratt1997}, as estimativas das tarefas são cortadas e metade do que se cortou volta como uma folga única no
+fim do projeto, o que dá uma promessa da ordem de 1,5 vez a soma das estimativas medianas. Estudos de simulação com
+distribuições sintéticas consideraram essa folga grande demais \cite{herroelen2001}. Com dados reais, o quadro muda:
+na previsão por classes de referência, \cite{flyvbjerg2006} recomenda acréscimos sobre a estimativa que crescem com
+a confiança desejada; em 200 projetos de armazenamento nuclear, o acréscimo de prazo é de 40\% para 50\% de
+confiança, 104\% para 80\% e 145\% para 90\% \cite{budzier2018}. Em 106 projetos de software, a duração real dividida
+pela estimativa inicial tem mediana 1,8, e o percentil 90 é cerca de 1,8 vez a mediana \cite{little2006}. O estouro
+médio de esforço em software fica entre 30\% e 40\% \cite{molokken2003}. Guias de gestão pública tratam o percentil
+80 da duração como uma data de promessa conservadora \cite{gao2015}.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Metodologia}
+
+\subsection{Modelo}
+
+Seguimos o modelo estático de \cite{chicano2011}. Com dedicações $x_{ij}$, a duração da tarefa $j$ é
+\begin{equation}
+  d_j = \frac{e_j}{\sum_{i=1}^{E} x_{ij}},
+\end{equation}
+a duração do projeto $D$ é o tempo de término da última tarefa respeitando o grafo de precedência, e o custo é
+\begin{equation}
+  C = \sum_{i=1}^{E} \sum_{j=1}^{T} s_i \, x_{ij} \, d_j .
+\end{equation}
+Com $H_i$ as habilidades do empregado $i$ e $R_j$ as exigidas pela tarefa $j$, o problema é
+\begin{equation}
+\begin{aligned}
+  \min_{x}\ & \bigl(D(x),\, C(x)\bigr)\\
+  \text{s.a.}\ & \textstyle\sum_{i=1}^{E} x_{ij} > 0 \ \text{ e } \ R_j \subseteq \bigcup_{i\,:\,x_{ij} > 0} H_i,
+    \qquad j = 1, \ldots, T,\\
+  & x_{ij} \in \{0, \tfrac{1}{7}, \ldots, 1\}, \qquad i = 1, \ldots, E,\ j = 1, \ldots, T,
+\end{aligned}
+\end{equation}
+isto é, toda tarefa tem ao menos um empregado, as habilidades exigidas são cobertas pelos empregados alocados, e as
+dedicações assumem os oito níveis de \cite{alba2007}. A sobrecarga, um empregado com dedicação somada acima de 1, é
+reparada como em \cite{minku2014}: o projeto é simulado de evento em evento e, em cada intervalo, as dedicações de um
+empregado sobrecarregado às tarefas ativas são divididas pela soma delas. Esse reparo foi proposto para algoritmos evolutivos de um
+objetivo; aqui ele é aplicado ao NSGA-II. Assim, $d_j$ e $C$ saem da simulação, e as
+duas primeiras equações valem quando não há sobrecarga.
+
+Cada solução é um vetor de $n = E \cdot T$ genes reais em $[0,1]$, um por par (empregado, tarefa), arredondados
+para o nível mais próximo antes da avaliação. O NSGA-II, na implementação do jMetal \cite{durillo2011}, a mesma
+biblioteca de \cite{chicano2011}, usa os parâmetros desse estudo: população de 100, cruzamento SBX com probabilidade
+0,9 e índice de distribuição 20, mutação polinomial com probabilidade $1/n$ e índice 20, e 100.000 avaliações. A
+violação de um plano, usada pela dominância com restrições, é o número de tarefas sem empregado somado ao de habilidades exigidas não cobertas. A fronteira
+final são os planos viáveis, não dominados e distintos da última população. Nas instâncias originais de
+\cite{chicano2011}, com os esforços e salários sintéticos, as fronteiras obtidas têm a forma e a escala das
+publicadas.
+
+\subsection{Instâncias com issues reais}
+
+Usamos as 18 instâncias do grupo 2 de \cite{chicano2011}: 10, 20 ou 30 tarefas, 5, 10 ou 15 empregados e 10
+habilidades. Mantemos o grafo de precedência, as habilidades e os empregados, e substituímos o esforço sintético por
+issues reais. Em cada execução, sorteia-se um projeto Apache entre os que têm ao menos $T$ issues no conjunto de teste
+(25 projetos para $T = 10$, 13 para $T = 20$, 8 para $T = 30$), e $T$ das suas issues são sorteadas e atribuídas às tarefas ao acaso, sem relação com as habilidades que cada
+tarefa exige.
+Todas as tarefas de uma execução vêm do mesmo projeto, para que o resultado carregue o comportamento real dele.
+
+Os dados vêm do trabalho anterior \cite{tcc}, com divisão temporal: 697 issues de treino (a validação interna,
+usada para calibrar) e 996 de teste, de 76 projetos (usadas nas execuções). A duração observada de uma issue, em dias
+úteis do primeiro commit à primeira resolução \cite{tcc}, faz o papel de esforço de uma pessoa em tempo integral. Os salários seguem uma função côncava da experiência do empregado (logaritmo das linhas de código já
+escritas, sorteadas dos executores reais), inspirada na equação de rendimentos de \cite{mincer1974} e escalada para a
+faixa salarial da instância; a experiência não altera a velocidade, porque o trabalho anterior não encontrou esse
+efeito.
+
+\subsection{Estimadores, calibração e oráculo}
+
+Cada \textbf{concorrente} planeja de forma determinística com um número por tarefa: a \textbf{estimativa} de um
+\textbf{estimador} multiplicada por um \textbf{fator de calibração}. Os estimadores são:
+\begin{itemize}
+  \item \textbf{Constante:} 5 dias úteis para toda issue (a mediana do treino);
+  \item \textbf{Analogia:} a mediana da duração das 5 issues anteriores mais parecidas pela descrição
+    \cite{shepperd1997}, ou 5 dias para a issue sem descrição;
+  \item \textbf{Regressão:} a regressão linear regularizada (\textit{Elastic Net}) do trabalho anterior \cite{tcc}, com
+    características conhecidas antes do início da issue. No teste, seu MAE é 3,72 dias, contra 3,76 da constante, e sua correlação com a duração
+    real é 0,15.
+\end{itemize}
+
+O fator de cada estimador é uma estatística dos seus fatores de erro $r = \text{observado} \div \text{estimativa}$ nas 697
+issues de treino: a \textbf{média}, como razão das somas $\sum \text{observado} / \sum \text{estimativa}$, que acerta a soma
+de um projeto em média \cite{cochran1977}, e os percentis \textbf{P75}, \textbf{P80} e \textbf{P90} dos erros por
+tarefa. São 3 estimadores $\times$ 4 níveis de calibração = 12 concorrentes (os fatores estão na
+Tabela~\ref{tab:concorrentes}; na analogia, P75 e P80 coincidem). Como extra, mostramos a regressão sem calibrar.
+
+Multiplicar todos os esforços por $k$ multiplica a duração e o custo de todo plano exatamente por $k$, inclusive com a
+normalização da sobrecarga. Logo, o NSGA-II enfrenta o mesmo problema e devolve os mesmos planos para qualquer fator,
+e cada estimador precisa de uma só otimização, no fator 1; a promessa de cada nível é o plano vezes o fator.
+
+O \textbf{oráculo} planeja com as durações observadas, como se fossem conhecidas antes. Sua fronteira, a melhor
+que o NSGA-II encontra com informação perfeita, é o \textbf{teto}: o oráculo não é um concorrente, e mede quanto se
+perde por não conhecer as durações reais \cite{elmachtoub2022}.
+
+\subsection{Julgamento}
+
+A promessa de um plano é a sua duração e o seu custo planejados. O plano é re-executado, com as mesmas dedicações,
+usando as durações observadas, e a promessa é \textbf{cumprida} quando a duração e o custo realizados são ambos menores
+ou iguais aos prometidos. Em cada execução, cada concorrente recebe: a \textbf{fração cumprida} dos planos da sua
+fronteira; o \textbf{tamanho da promessa}, a mediana da duração prometida dividida pela menor duração realizada entre
+os três estimadores na execução; e a promessa contra o teto, a mesma mediana dividida pela menor duração do oráculo.
+
+Para a QP2, comparamos cada concorrente com a \textbf{constante casada}: a constante com o fator escalado para
+prometer exatamente a mesma duração mediana na mesma execução, porque é o prazo que decide se a promessa se
+cumpre. Pela invariância de escala, isso é exato e não exige
+otimizar de novo. O \textbf{gap} é a fração cumprida do concorrente menos a da constante casada; acima de zero, o
+concorrente cumpre mais com uma promessa do mesmo tamanho, que é o princípio de \cite{gneiting2007}. Em cada instância,
+testamos gap $\neq 0$ nas 30 execuções com o teste de postos sinalizados de Wilcoxon \cite{wilcoxon1945}, não paramétrico, e
+corrigimos os valores $p$ para comparações múltiplas pelo método de Holm \cite{holm1979} sobre os concorrentes testados na instância (até oito), com $\alpha = 0{,}05$. Um teste
+exige ao menos 6 execuções com gap diferente de zero, porque o Wilcoxon descarta os empates. Para a QP3, o
+arrependimento de cada estimador é a sua menor duração realizada dividida pela menor duração do oráculo, e o mesmo para o
+custo.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Estudo experimental}
+
+Foram 18 instâncias $\times$ 30 execuções = 540 execuções por estimador, mais 540 do
+oráculo, todas viáveis, em um Intel Core i7-9750H com 12 otimizações em paralelo. A
+Tabela~\ref{tab:concorrentes} resume os concorrentes, e a Figura~\ref{fig:curva} mostra a fração cumprida contra o
+tamanho da promessa.
+
+\input{generated/concorrentes}
+
+\begin{figure}[ht]
+  \centering
+  \input{generated/curva}
+  \caption{Fração de promessas cumpridas contra a duração prometida, médias e medianas sobre 540 execuções. A linha é a
+  constante em qualquer fator, calculada de forma exata a partir dos mesmos planos. Forma: estimador; cor: nível de
+  calibração.}
+  \label{fig:curva}
+\end{figure}
+
+\subsection{QP1: o preço da confiabilidade}
+
+A calibração muda muito a promessa, sem mudar o cronograma. A regressão sem calibrar, que subestima as durações,
+cumpre só 19\% das promessas. Os níveis da média cumprem cerca de metade, com duração realizada próxima da prometida
+(razão de 0,97 a 1,00), como se espera de uma média. Cada nível acima compra cumprimento com uma promessa maior, ao
+longo de uma única curva (Figura~\ref{fig:curva}). A Tabela~\ref{tab:preco} lê essa curva: cumprir 50\% das promessas
+exige prometer 1,25 vez a duração do plano realizado mais rápido; 80\%, 1,73; 90\%, 2,07; e 95\%, 2,33.
+
+\input{generated/preco}
+
+Esses valores estão na faixa dos estudos com dados reais e acima da regra de folga de 50\%. Com 1,5 vez, a promessa
+se cumpriria em cerca de 69\% dos casos, e não com a proteção que estudos de simulação atribuem a essa
+regra \cite{herroelen2001}. Os 2,07 para 90\% ficam na mesma ordem de grandeza do fator de 2,45 (acréscimo de 145\%) para 90\% em
+projetos nucleares \cite{budzier2018}, e a razão entre o nosso P90 e o nosso P50 (cerca de 1,7) é próxima do 1,8 medido em
+projetos de software \cite{little2006}. As bases de comparação diferem: as nossas razões são sobre o plano realizado
+mais rápido, e as da literatura, sobre a estimativa; o que se compara é a ordem de grandeza.
+
+\subsection{QP2: estimar melhor não superou a constante calibrada}
+
+A Tabela~\ref{tab:gap} compara cada concorrente com a constante casada. Nenhum concorrente cumpriu mais do que ela em
+nenhuma das 18 instâncias; a analogia no nível da média cumpriu menos em 3, e os demais testes não mostraram
+diferença. O gap médio fica entre $-0{,}01$ e $+0{,}01$, exceto na analogia no nível da média ($-0{,}05$). Os planos
+de uma fronteira tendem a cumprir ou falhar juntos (a fração cumprida por execução é 0 ou 1 em 89\% dos casos), então
+muitas execuções têm gap zero e, nos níveis P80 e P90, metade ou mais das instâncias não têm execuções suficientes
+para o teste. O resultado é a ausência de vantagem demonstrada de um estimador mais informado, com diferenças médias
+pequenas.
+
+\input{generated/gap}
+
+A comparação no mesmo nível seria enganosa. No P80, por exemplo, a regressão cumpre 0,78 e a constante 0,89, mas a
+regressão também promete menos (1,73 contra 2,01): a diferença vem do tamanho da promessa, e não da informação do
+estimador. A constante casada separa as duas coisas.
+
+\subsection{QP3: o custo da incerteza está na folga}
+
+A Tabela~\ref{tab:oraculo} compara a menor duração e o menor custo realizados de cada estimador com os do oráculo, e a
+Figura~\ref{fig:fronteira} mostra uma execução. Sem conhecer as durações
+reais, a menor duração realizada fica cerca de 8\% acima da do oráculo, e o menor custo, menos de 2\% acima; a perda é a mesma para
+os três estimadores: estimar melhor também não melhora o cronograma. Já as promessas contra o teto são grandes: a
+constante e a regressão prometem cerca de 1,3 vez a duração do oráculo no nível da média, 1,8 a 2,1 no P80 e 2,6 a
+2,8 no P90; a analogia, 3,8 no P90 (Tabela~\ref{tab:concorrentes}). O que a incerteza custa, portanto, não é um
+cronograma pior, e sim a folga necessária para prometer com confiança.
+
+\begin{figure}[!htbp]
+  \centering
+  \input{generated/fronteira}
+  \caption{Fronteiras da execução de razão realizada/prometida mediana da instância inst20-10-10-5 (projeto jena):
+  os 100 planos da constante no nível da média como prometidos e como realizados nas durações observadas, e a
+  fronteira do oráculo.}
+  \label{fig:fronteira}
+\end{figure}
+
+\input{generated/oraculo}
+
+\subsection{Variação entre projetos}
+
+O fator de calibração é global, mas o erro varia por projeto. No P80, a constante cumpre 0,11 no projeto fineract (21
+execuções) e 0,33 no gora (12 execuções), mas 1,00 em doze projetos. No fineract, nem o P90 passa de 0,64. A curva do
+preço da confiabilidade é, portanto, uma média: um gestor deve medi-la no histórico do próprio projeto.
+
+\subsection{Ameaças à validade}
+
+Usamos uma única base de dados, de projetos Apache, e os valores da curva podem mudar em outras organizações; o que
+se espera que generalize é o formato da curva e o método para obtê-la. Os estimadores são fracos (correlação de 0,15),
+e o oráculo mostra que com estimativas perfeitas a folga desaparece; logo, a conclusão da QP2 vale para a qualidade de
+estimativa alcançada hoje nesta base, e não para qualquer estimador. A estrutura dos projetos (precedências,
+habilidades e equipe) é sintética, porque a base tem poucas dependências reais entre issues, e o plano é executado
+sem replanejamento. Os hiperparâmetros do modelo de regressão foram escolhidos no mesmo conjunto de treino usado para
+calibrar, o que pode deixar os fatores levemente otimistas. Os fatores são calibrados por tarefa, mas o cumprimento é medido no projeto, onde os erros de tarefas
+diferentes se compensam em parte; por isso o P90 por tarefa cumpre bem mais que 90\% das promessas.
+
+% ---------------------------------------------------------------------------------------------------------------
+\FloatBarrier
+\section{Conclusão}
+
+Este trabalho julgou planos do SPSP, otimizados com o NSGA-II, contra as durações reais de issues de projetos
+Apache. Três resultados se destacam. Primeiro, o preço da confiabilidade: cumprir 50\% das promessas exige prometer
+cerca de 1,25 vez o plano realizado mais rápido, e cumprir 90\%, cerca de 2,1 vezes, valores acima da regra de folga de
+50\% e na faixa de estudos com dados reais de outras áreas. Segundo, a analogia e a regressão não superaram a
+constante calibrada que promete o mesmo prazo: com estimadores desta qualidade, é a calibração, e não a precisão do
+estimador, que decide se a promessa se cumpre.
+Terceiro, o cronograma perde pouco por não conhecer as durações reais (cerca de 8\% em prazo e menos de 2\% em custo); o custo
+da incerteza está na folga da promessa.
+
+Para o gestor, a mensagem é prática: em vez de buscar um estimador mais sofisticado, meça no histórico quanto as
+tarefas levaram em relação à estimativa e escolha a folga pela confiança que a promessa precisa ter. Como trabalhos
+futuros, propomos: repetir o estudo em outra base, de preferência com planos e execuções
+reais; medir a partir de que qualidade de estimativa a curva começa a se deslocar, misturando a estimativa com a duração
+real até o oráculo; calibrar por projeto ou por tipo de issue; e calibrar no nível do projeto, e não da tarefa.
+
+\bibliographystyle{sbc}
+\bibliography{refs}
+
+\end{document}
