@@ -35,7 +35,7 @@ Para rodar uma execução só: `$spsp run-one --benchmark inst20-10-10-5 --run 0
 
 - `src/main/java/spsp/`: o código. As partes principais são `evaluation` (o modelo), `planning` (os estimadores e o oráculo), `optimisation` (o NSGA-II) e `study`/`analysis` (o julgamento, a estatística e as tabelas do artigo).
 - `src/test/`: testes JUnit.
-- `data/instances/`: instâncias de Alba & Chicano, de <https://tracer.lcc.uma.es/problems/psp/instances/>.
+- `data/instances/`: as 18 instâncias de Alba & Chicano usadas no estudo, de <https://tracer.lcc.uma.es/problems/psp/instances/>. As de `chicano-2011-figures/` só servem para o `sanity-check`.
 - `data/tcc-errors/`: estimativas e durações das issues (base SmartSHARK 2.2), tiradas do meu TCC.
 - `article/`: o artigo, no template da SBC.
 

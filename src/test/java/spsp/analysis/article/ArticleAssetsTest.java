@@ -399,8 +399,7 @@ class ArticleAssetsTest {
   @Test
   void writesTheExpectedTablesFromTheStudysCsvs() throws IOException, URISyntaxException {
     final Path resources =
-        Path.of(ArticleAssetsTest.class.getResource("/article-assets/README.md").toURI())
-            .getParent();
+        Path.of(ArticleAssetsTest.class.getResource("/article-assets").toURI());
     ArticleAssets.write(resources.resolve("study"), out);
     for (final String table : List.of("concorrentes", "gap", "preco", "oraculo")) {
       assertEquals(

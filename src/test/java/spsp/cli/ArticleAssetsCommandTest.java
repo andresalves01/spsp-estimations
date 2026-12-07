@@ -20,8 +20,7 @@ class ArticleAssetsCommandTest {
   @TempDir Path out;
 
   private static Path study() throws URISyntaxException {
-    return Path.of(ArticleAssetsCommandTest.class.getResource("/article-assets/README.md").toURI())
-        .resolveSibling("study");
+    return Path.of(ArticleAssetsCommandTest.class.getResource("/article-assets/study").toURI());
   }
 
   private static int launch(final ByteArrayOutputStream err, final String... args) {
